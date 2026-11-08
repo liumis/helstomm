@@ -43,10 +43,11 @@ export const HeroSection: React.FC<Props> = ({
   return (
     <section className="relative text-white pb-12 sm:pb-16">
       <div
-        className="absolute top-0 left-0 right-0 z-0 bg-cover bg-center bg-no-repeat transition-all duration-500 bg-slate-950"
+        className="absolute top-0 left-0 right-0 z-0 bg-cover bg-no-repeat transition-all duration-500 bg-slate-950"
         style={{
           height: bgHeight,
-          backgroundImage: `linear-gradient(to bottom, rgba(15, 23, 42, 0.38), rgba(15, 23, 42, 0.55)), url('${block.backgroundUrl}')`,
+          backgroundPosition: "right bottom",
+          backgroundImage: `linear-gradient(to right, rgba(8, 14, 28, 0.28) 0%, rgba(8, 14, 28, 0.12) 55%, rgba(8, 14, 28, 0.04) 100%), url('${block.backgroundUrl}')`,
         }}
       ></div>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

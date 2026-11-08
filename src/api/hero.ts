@@ -41,7 +41,11 @@ function mediaUrl(file?: StrapiMedia | StrapiMedia[] | null) {
 }
 
 function heroBackground(url?: string) {
-  if (!url || url.includes("construction_steel_site")) {
+  if (
+    !url ||
+    url.includes("construction_steel_site") ||
+    url.includes("filigran_construction_site")
+  ) {
     return FALLBACK_HERO_BLOCK.backgroundUrl;
   }
   return url;
