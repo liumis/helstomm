@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { submitTrainingForm } from "../../api/contact";
+import { NewsConsentField } from "../NewsConsentField";
 import { fetchMokymaiBlock } from "../../api/mokymai";
 import {
   AKADEMIJA_CALENDAR,
@@ -159,6 +160,7 @@ export const MokymaiView: React.FC<Props> = () => {
     phone: "",
     participantsCount: "1",
     project: "",
+    newsConsent: false,
   });
 
   useEffect(() => {
@@ -179,6 +181,10 @@ export const MokymaiView: React.FC<Props> = () => {
     setError("");
     setSubmitting(true);
     try {
+      const formEl = event.currentTarget as HTMLFormElement;
+      const website =
+        (formEl.elements.namedItem("website") as HTMLInputElement | null)
+          ?.value || "";
       await submitTrainingForm({
         name: form.name,
         company: form.company,
@@ -186,6 +192,8 @@ export const MokymaiView: React.FC<Props> = () => {
         phone: form.phone,
         participantsCount: form.participantsCount,
         topic: form.project ? `${topic} · ${form.project}` : topic,
+        newsConsent: form.newsConsent,
+        website,
       });
       setSubmitted(true);
     } catch {
@@ -841,6 +849,12 @@ export const MokymaiView: React.FC<Props> = () => {
                     />
                   </div>
                 </div>
+                <NewsConsentField
+                  checked={form.newsConsent}
+                  onChange={(checked) =>
+                    setForm({ ...form, newsConsent: checked })
+                  }
+                />
                 {error && <p className="err">{error}</p>}
                 <button
                   className="btn lime"

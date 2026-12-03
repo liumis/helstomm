@@ -1525,7 +1525,7 @@ export interface ApiProjektavimasProjektavimas
     cardCtaLabel: Schema.Attribute.String;
     cardDescription: Schema.Attribute.Text;
     cardIconKey: Schema.Attribute.Enumeration<
-      ['pastatai', 'inzineriniai', 'tvarus']
+      ['pastatai', 'inzineriniai', 'tvarus', 'moduliniai']
     > &
       Schema.Attribute.DefaultTo<'pastatai'>;
     cardImage: Schema.Attribute.Media<'images'>;

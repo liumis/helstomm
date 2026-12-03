@@ -26,8 +26,39 @@ import {
   Factory,
   Landmark,
   Hammer,
+  Container,
   type LucideIcon,
 } from "lucide-react";
+const GAMINIAI_MENU_ITEMS = [
+  { id: "kolonos", title: "Kolonos ir rygeliai" },
+  { id: "sijos", title: "Sijos" },
+  { id: "cokolio", title: "Cokolio plokštės" },
+] as const;
+
+type ProductMenuRow =
+  | { kind: "product"; slug: string; title: string; iconUrl: string }
+  | { kind: "gaminys"; id: string; title: string };
+
+function buildProductMenu(
+  products: { slug: string; menuTitle: string; menuIconUrl?: string }[],
+): ProductMenuRow[] {
+  const rows: ProductMenuRow[] = [];
+  for (const product of products) {
+    rows.push({
+      kind: "product",
+      slug: product.slug,
+      title: product.menuTitle,
+      iconUrl: product.menuIconUrl || "",
+    });
+    if (product.slug === "perdangos") {
+      GAMINIAI_MENU_ITEMS.forEach((item) =>
+        rows.push({ kind: "gaminys", id: item.id, title: item.title }),
+      );
+    }
+  }
+  return rows;
+}
+
 const DESIGN_MENU_ICONS: Record<string, LucideIcon> = {
   Building2,
   Compass,
@@ -38,6 +69,7 @@ const DESIGN_MENU_ICONS: Record<string, LucideIcon> = {
   Hammer,
   Shield,
   Building,
+  Container,
 };
 interface Props {
   activeView: PageView;
@@ -73,6 +105,15 @@ export const Header: React.FC<Props> = ({
     setActiveDropdown(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+  const openGaminys = (id: string) => {
+    setMobileMenuOpen(false);
+    setActiveDropdown(null);
+    const next = `/#gaminiai?g=${id}`;
+    window.history.pushState({}, "", next);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+  };
+  const productMenu = buildProductMenu(products);
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80">
       <div className="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800">
@@ -220,26 +261,43 @@ export const Header: React.FC<Props> = ({
                       {labels.productsDropdownLabel}
                     </div>
                   )}
-                  {products.map((product) => (
-                    <a
-                      key={product.slug}
-                      href={pathForView(product.slug as PageView)}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleNavClick(product.slug as PageView);
-                      }}
-                      className="w-full text-left px-3 py-2 text-sm font-medium hover:bg-[#F6F7F9] rounded-sm text-slate-800 flex items-center space-x-2.5 transition-colors"
-                    >
-                      {product.menuIconUrl && (
-                        <img
-                          src={product.menuIconUrl}
-                          alt=""
-                          className="w-5 h-5 object-contain transition-transform"
-                        />
-                      )}
-                      <span>{product.menuTitle}</span>
-                    </a>
-                  ))}
+                  {productMenu.map((item) =>
+                    item.kind === "gaminys" ? (
+                      <a
+                        key={item.id}
+                        href={`/#gaminiai?g=${item.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          openGaminys(item.id);
+                        }}
+                        className="w-full text-left px-3 py-2 text-sm font-medium hover:bg-[#F6F7F9] rounded-sm text-slate-800 flex items-center justify-between gap-2 transition-colors"
+                      >
+                        <span>{item.title}</span>
+                        <span className="bg-[#b8cd33] text-slate-950 text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase shrink-0">
+                          NAUJA
+                        </span>
+                      </a>
+                    ) : (
+                      <a
+                        key={item.slug}
+                        href={pathForView(item.slug as PageView)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleNavClick(item.slug as PageView);
+                        }}
+                        className="w-full text-left px-3 py-2 text-sm font-medium hover:bg-[#F6F7F9] rounded-sm text-slate-800 flex items-center space-x-2.5 transition-colors"
+                      >
+                        {item.iconUrl && (
+                          <img
+                            src={item.iconUrl}
+                            alt=""
+                            className="w-5 h-5 object-contain transition-transform"
+                          />
+                        )}
+                        <span>{item.title}</span>
+                      </a>
+                    ),
+                  )}
                   {labels.productsDropdownFooter && (
                     <div className="pt-2 border-t border-[#E4E7EC] mt-2 space-y-1">
                       <button
@@ -351,15 +409,28 @@ export const Header: React.FC<Props> = ({
             <div className="text-xs font-medium text-[#b8cd33] uppercase tracking-wider pt-2">
               {labels.menuProduktai}:
             </div>
-            {products.map((product) => (
-              <button
-                key={product.slug}
-                onClick={() => handleNavClick(product.slug as PageView)}
-                className="w-full text-left text-sm py-1.5 text-slate-700 hover:text-slate-950"
-              >
-                • {product.menuTitle}
-              </button>
-            ))}
+            {productMenu.map((item) =>
+              item.kind === "gaminys" ? (
+                <button
+                  key={item.id}
+                  onClick={() => openGaminys(item.id)}
+                  className="w-full text-left text-sm py-1.5 text-slate-700 hover:text-slate-950 font-medium flex items-center justify-between gap-2"
+                >
+                  <span>• {item.title}</span>
+                  <span className="bg-[#b8cd33] text-slate-950 text-[9px] font-bold px-1.5 py-0.5 rounded-sm uppercase">
+                    NAUJA
+                  </span>
+                </button>
+              ) : (
+                <button
+                  key={item.slug}
+                  onClick={() => handleNavClick(item.slug as PageView)}
+                  className="w-full text-left text-sm py-1.5 text-slate-700 hover:text-slate-950"
+                >
+                  • {item.title}
+                </button>
+              ),
+            )}
           </div>
           <button
             onClick={() => handleNavClick("gamyba")}

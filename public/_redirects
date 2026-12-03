@@ -1,1 +1,3 @@
-/*    /index.html   200
+# Proxy form/API calls to Strapi. Keep in sync with VITE_STRAPI_URL on deploy.
+/api/*  https://cms.helstomm.lt/api/:splat  200
+/*      /index.html   200

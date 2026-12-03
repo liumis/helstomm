@@ -62,7 +62,7 @@ export const PRODUCTS_LIST: ProductItem[] = [
     title: 'Balkonai',
     subtitle: 'Gelžbetoninės balkonų plokštės su termoizoliacinėmis jungtimis',
     description: 'Surenkamos-monolitinės balkonų plokštės su gamykliškai integruotu termoizoliaciniu elementu, visiškai panaikinančiu šalčio tiltelius.',
-    image: '/balkonai.png',
+    image: '/balkonai_v2.webp',
     viewKey: 'balkonai',
     downloads: {
       guidePdf: '/downloads/balkonai_vadovas.pdf',

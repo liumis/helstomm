@@ -25,6 +25,7 @@ import {
   Linkedin,
   Youtube,
 } from "lucide-react";
+import { NewsConsentField } from "./NewsConsentField";
 const SOCIAL_ICONS: Record<
   SocialPlatform,
   React.ComponentType<{ className?: string }>
@@ -42,6 +43,7 @@ export const Footer: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [newsConsent, setNewsConsent] = useState(false);
   const [settings, setSettings] = useState<ContactSettings>(
     FALLBACK_CONTACT_SETTINGS,
   );
@@ -76,7 +78,11 @@ export const Footer: React.FC = () => {
     setSubmitError("");
     setSubmitting(true);
     try {
-      await submitContactForm({ name, email, file });
+      const form = e.currentTarget as HTMLFormElement;
+      const website =
+        (form.elements.namedItem("website") as HTMLInputElement | null)
+          ?.value || "";
+      await submitContactForm({ name, email, file, newsConsent, website });
       setSubmitted(true);
       setFile(null);
     } catch {
@@ -121,6 +127,7 @@ export const Footer: React.FC = () => {
                     setSubmitted(false);
                     setName("");
                     setEmail("");
+                    setNewsConsent(false);
                   }}
                   className="px-4 py-2 bg-[#b8cd33] text-slate-950 font-medium rounded-sm text-xs"
                 >
@@ -166,6 +173,10 @@ export const Footer: React.FC = () => {
                     </span>
                   </div>
                 </div>
+                <NewsConsentField
+                  checked={newsConsent}
+                  onChange={setNewsConsent}
+                />
                 {submitError && (
                   <p className="text-xs font-semibold text-red-600">
                     {submitError}

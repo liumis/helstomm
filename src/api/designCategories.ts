@@ -38,7 +38,7 @@ type StrapiDesignCategory = {
   cardTheme?: "standard" | "eco";
   cardTargetSlug?: string;
   cardCtaLabel?: string;
-  cardIconKey?: "pastatai" | "inzineriniai" | "tvarus";
+  cardIconKey?: "pastatai" | "inzineriniai" | "tvarus" | "moduliniai";
   sortOrder?: number;
   diagramImage?: StrapiMedia | StrapiMedia[] | null;
   cardImage?: StrapiMedia | StrapiMedia[] | null;
@@ -73,6 +73,9 @@ function mediaUrl(file?: StrapiMedia | StrapiMedia[] | null) {
 }
 function mapCategory(row: StrapiDesignCategory): DesignCategoryItem | null {
   if (!row.slug || !row.name) return null;
+  const fallback = FALLBACK_DESIGN_CATEGORIES.find(
+    (category) => category.slug === row.slug,
+  );
   return {
     id: row.slug,
     slug: row.slug,
@@ -83,9 +86,10 @@ function mapCategory(row: StrapiDesignCategory): DesignCategoryItem | null {
     pageTitle: row.pageTitle || row.name,
     subtitle: row.subtitle || "",
     pageIntro: row.pageIntro || "",
-    diagramTitle: row.diagramTitle || "KONSTRUKCINIS MODELIS",
-    diagramSubtitle: row.diagramSubtitle || "",
+    diagramTitle: fallback?.diagramTitle || row.diagramTitle || "KONSTRUKCINIS MODELIS",
+    diagramSubtitle: fallback?.diagramSubtitle || row.diagramSubtitle || "",
     diagramImageUrl:
+      fallback?.diagramImageUrl ||
       mediaUrl(row.diagramImage) ||
       row.diagramImageUrl ||
       "/80456-16320159.webp",
@@ -108,27 +112,25 @@ function mapCategory(row: StrapiDesignCategory): DesignCategoryItem | null {
     cardCtaLabel: row.cardCtaLabel || "Sužinoti daugiau",
     cardIconKey: row.cardIconKey || "pastatai",
     sortOrder: Number(row.sortOrder) || 0,
-    hotspots: (row.hotspots || [])
-      .filter((item) => item.title)
-      .map((item, index) => {
-        const title =
-          HOTSPOT_TITLE_FIXES[item.title as string] || (item.title as string);
-        const fallbackHotspot = FALLBACK_DESIGN_CATEGORIES.find(
-          (category) => category.slug === row.slug,
-        )?.hotspots.find(
-          (hotspot) => hotspot.title === title || hotspot.title === item.title,
-        );
-        return {
-          id: `${row.slug}-${index}`,
-          title,
-          description: item.description || "",
-          techDetail: item.techDetail || "",
-          xPct: Number(item.xPct) || 0,
-          yPct: Number(item.yPct) || 0,
-          fileUrl: mediaUrl(item.file) || "",
-          productSlug: fallbackHotspot?.productSlug,
-        };
-      }),
+    hotspots: (fallback?.hotspots?.length
+      ? fallback.hotspots
+      : (row.hotspots || [])
+          .filter((item) => item.title)
+          .map((item, index) => {
+            const title =
+              HOTSPOT_TITLE_FIXES[item.title as string] ||
+              (item.title as string);
+            return {
+              id: `${row.slug}-${index}`,
+              title,
+              description: item.description || "",
+              techDetail: item.techDetail || "",
+              xPct: Number(item.xPct) || 0,
+              yPct: Number(item.yPct) || 0,
+              fileUrl: mediaUrl(item.file) || "",
+              productSlug: undefined,
+            };
+          })),
   };
 }
 export async function fetchDesignCategories(): Promise<DesignCategoryItem[]> {
@@ -148,7 +150,12 @@ export async function fetchDesignCategories(): Promise<DesignCategoryItem[]> {
     const items = rows
       .map(mapCategory)
       .filter((item): item is DesignCategoryItem => item !== null);
-    return items.length > 0 ? items : FALLBACK_DESIGN_CATEGORIES;
+    if (items.length === 0) return FALLBACK_DESIGN_CATEGORIES;
+    const known = new Set(items.map((item) => item.slug));
+    const missing = FALLBACK_DESIGN_CATEGORIES.filter(
+      (item) => !known.has(item.slug),
+    );
+    return [...items, ...missing].sort((a, b) => a.sortOrder - b.sortOrder);
   } catch (error) {
     console.warn(
       "Projektavimas: using local categories because CMS is unavailable.",

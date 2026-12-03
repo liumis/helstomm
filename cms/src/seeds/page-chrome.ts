@@ -3,10 +3,10 @@ export const HOMEPAGE_SETTING_SEED = {
   processTitle: 'VIENA SISTEMA –',
   processHighlight: 'VISIEMS STATINIAMS',
   processIntro:
-    'Ta pati surenkama-monolitinė Filigran technologija tinka gyvenamiesiems ir komerciniams pastatams, inžineriniams statiniams ir tvariai statybai.',
+    'Ta pati surenkama-monolitinė Filigran technologija tinka gyvenamiesiems ir komerciniams pastatams, inžineriniams statiniams ir tvariai statybai. Atskirai gaminame modulinius statinius (MS) ir slėptuves.',
   carouselTitle: 'GAMINIAI ŠIUOLAIKINEI STATYBAI',
   carouselIntro:
-    'Elementai pagaminami gamykloje, o aikštelėje užpildomi betonu. Taip gaunama vientisa monolitinė konstrukcija – be klojinių ir su gamykline kokybe.',
+    'Sienos, perdangos, kolonos, rygeliai, sijos, cokolio plokštės ir balkonai – viena gamykla, viena sistema, vienas partneris.',
 };
 
 export const PROJEKTAI_SETTING_SEED = {

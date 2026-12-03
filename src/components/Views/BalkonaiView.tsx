@@ -63,7 +63,7 @@ export const BalkonaiView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 flex items-center justify-center">
               <img
-                src="/balkonai.png"
+                src="/balkonai_v2.webp"
                 alt="Balkonai Schema"
                 className="w-full h-auto object-contain max-h-[350px]"
               />

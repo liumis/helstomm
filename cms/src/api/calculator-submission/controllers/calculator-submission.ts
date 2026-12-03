@@ -6,7 +6,7 @@ import {
   notifyEmailsFor,
   sendFormNotification,
 } from '../../../utils/form-intake';
-import { rejectIfGuarded } from '../../../utils/form-guard';
+import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
 
 const ALLOWED_CODES = new Set([
@@ -54,10 +54,6 @@ function asText(value: unknown) {
   return String(value || '').trim();
 }
 
-function asBool(value: unknown) {
-  return value === true || value === 'true' || value === '1' || value === 'on';
-}
-
 function parseJsonField(value: unknown) {
   if (value == null || value === '') return null;
   if (typeof value === 'string') {
@@ -81,7 +77,7 @@ export default factories.createCoreController(
       const code = asText(body.code).toUpperCase();
       const firstName = asText(body.firstName);
       const lastName = asText(body.lastName);
-      const email = asText(body.email);
+      const email = normalizeEmail(body.email);
       const company = asText(body.company);
       const projectName = asText(body.projectName);
       const title = asText(body.title);
@@ -106,15 +102,15 @@ export default factories.createCoreController(
       const inputs = parseJsonField(body.inputs);
       const results = parseJsonField(body.results);
       const newsConsent = asBool(body.newsConsent ?? body.consent ?? body.naujienos);
+      const audience = asText(body.audience);
 
       if (!ALLOWED_CODES.has(code)) {
         return ctx.badRequest('Neteisingas skaičiuoklės kodas.');
       }
-      if (kind === 'notify') {
-        if (!email || !/\S+@\S+\.\S+/.test(email)) {
-          return ctx.badRequest('El. paštas yra privalomas.');
-        }
-      } else if (!name || !email) {
+      if (!email || !isValidEmail(email)) {
+        return ctx.badRequest('El. paštas yra privalomas ir turi būti teisingas.');
+      }
+      if (kind !== 'notify' && !name) {
         return ctx.badRequest('Vardas ir el. paštas yra privalomi.');
       }
       if (kind === 'ask' && !question) {
@@ -168,6 +164,7 @@ export default factories.createCoreController(
         pageUrl,
         personId: asText(body.kontaktoId || body.personId),
         consent: newsConsent,
+        audience,
         summary: kind === 'download' ? 'Parsisiųstas PDF' : summary,
         ...attribution,
       });

@@ -4,6 +4,12 @@ export type SlideDownloadSeed = {
   icon: 'download' | 'code' | 'check';
 };
 
+export type SlideParameterSeed = {
+  label: string;
+  value: string;
+  confirmed?: boolean;
+};
+
 export type SlideSeed = {
   slug: string;
   name: string;
@@ -13,6 +19,10 @@ export type SlideSeed = {
   subtitle: string;
   description: string;
   imageUrl: string;
+  imagePngUrl?: string;
+  alt?: string;
+  isNew?: boolean;
+  parameters?: SlideParameterSeed[];
   targetSlug: string;
   ctaLabel: string;
   ctaAction: 'view' | 'analysis';
@@ -25,21 +35,21 @@ export type SlideSeed = {
   downloads: SlideDownloadSeed[];
 };
 
-function defaultDownloads(prefix: string): SlideDownloadSeed[] {
+function sharedDownloads(): SlideDownloadSeed[] {
   return [
     {
       label: 'Projektavimo vadovas',
-      url: `/downloads/${prefix}_vadovas.pdf`,
+      url: '/downloads/HELSTOMM_Projektavimo_vadovas_v1.1.pdf',
       icon: 'download',
     },
     {
       label: 'Mazgai ir detalės',
-      url: `/downloads/${prefix}_cad.zip`,
+      url: '/downloads/HELSTOMM_Mazgai_ir_detales_v1.0.pdf',
       icon: 'code',
     },
     {
       label: 'BIM / CAD objektai',
-      url: `/downloads/${prefix}_bim.ifc`,
+      url: '/dokumentai',
       icon: 'check',
     },
   ];
@@ -65,7 +75,7 @@ export const SLIDE_SEEDS: SlideSeed[] = [
     downloadsTitle: 'Techninė medžiaga:',
     publishedInCarousel: true,
     sortOrder: 1,
-    downloads: defaultDownloads('dviguba_siena'),
+    downloads: sharedDownloads(),
   },
   {
     slug: 'thermal-siena',
@@ -86,7 +96,7 @@ export const SLIDE_SEEDS: SlideSeed[] = [
     downloadsTitle: 'Techninė medžiaga:',
     publishedInCarousel: true,
     sortOrder: 2,
-    downloads: defaultDownloads('thermal_siena'),
+    downloads: sharedDownloads(),
   },
   {
     slug: 'perdangos',
@@ -107,28 +117,163 @@ export const SLIDE_SEEDS: SlideSeed[] = [
     downloadsTitle: 'Techninė medžiaga:',
     publishedInCarousel: true,
     sortOrder: 3,
-    downloads: defaultDownloads('perdanga'),
+    downloads: sharedDownloads(),
+  },
+  {
+    slug: 'kolonos',
+    name: 'Kolonos',
+    tabSubtitle: 'Su gembėmis ir batais',
+    badge: 'Kolona',
+    title: 'Kolonos',
+    subtitle: 'Surenkamos gelžbetoninės kolonos su gembėmis',
+    description:
+      'Kolona gaminama gamykloje visu aukščiu – su gembėmis rygeliams ir sijoms atremti, įdėtinėmis detalėmis ir išleista jungiamąja armatūra. Prie pamato tvirtinama inkariniais varžtais per kolonų batus, todėl montuojama be ramsčių ir suvirinimo. Tinka sandėliams, gamybiniams ir komerciniams pastatams bei stoginėms.',
+    imageUrl: '/kolonos.webp',
+    imagePngUrl: '/kolonos.png',
+    alt: 'Surenkama gelžbetoninė kolona su gembe, armatūra ir kolonų batais ant pamato',
+    isNew: true,
+    parameters: [
+      { label: 'Skerspjūvis', value: 'pagal projektą (stačiakampis)', confirmed: true },
+      { label: 'Ilgis', value: 'iki 14 m', confirmed: true },
+      { label: 'Betonas', value: '≥ C30/37', confirmed: false },
+      { label: 'Jungtis su pamatu', value: 'inkariniai varžtai ir kolonų batai', confirmed: true },
+    ],
+    targetSlug: 'dokumentai',
+    ctaLabel: 'Produkto specifikacija',
+    ctaAction: 'view',
+    analysisCtaLabel: 'Gauti projekto analizę',
+    calculatorLabel: '',
+    highlights:
+      'Gembės ir įdėtinės detalės gamykloje\nTvirtinama varžtais per kolonų batus\nViena sistema su sienomis ir perdangomis',
+    downloadsTitle: 'Techninė medžiaga:',
+    publishedInCarousel: true,
+    sortOrder: 4,
+    downloads: sharedDownloads(),
+  },
+  {
+    slug: 'rygeliai',
+    name: 'Rygeliai',
+    tabSubtitle: 'Perdangų atramoms',
+    badge: 'Rygelis',
+    title: 'Rygeliai',
+    subtitle: 'Rygeliai su lentynomis perdangoms atremti',
+    description:
+      'Atvirkštinio T arba L skerspjūvio rygelis remiamas ant kolonų gembių, o ant jo lentynų atremiamos Filigran (HalfSlab) perdangos plokštės. Viršutinė dalis su išleistomis apkabomis užbetonuojama kartu su perdangos monolitu – gaunama vientisa rėminė konstrukcija be papildomų sijų.',
+    imageUrl: '/rygeliai.webp',
+    imagePngUrl: '/rygeliai.png',
+    alt: 'Atvirkštinio T skerspjūvio rygelis su armatūra ir ant lentynų atremtomis perdangos plokštėmis',
+    isNew: true,
+    parameters: [
+      { label: 'Skerspjūvis', value: 'atvirkštinis T arba L, pagal projektą', confirmed: true },
+      { label: 'Ilgis', value: 'iki 14 m', confirmed: true },
+      { label: 'Betonas', value: '≥ C30/37', confirmed: false },
+    ],
+    targetSlug: 'dokumentai',
+    ctaLabel: 'Produkto specifikacija',
+    ctaAction: 'view',
+    analysisCtaLabel: 'Gauti projekto analizę',
+    calculatorLabel: '',
+    highlights: 'T ir L skerspjūviai\nRemiami ant kolonų gembių\nBetonuojami kartu su perdanga',
+    downloadsTitle: 'Techninė medžiaga:',
+    publishedInCarousel: true,
+    sortOrder: 5,
+    downloads: sharedDownloads(),
+  },
+  {
+    slug: 'sijos',
+    name: 'Sijos',
+    tabSubtitle: 'Surenkamos ir kompozitinės',
+    badge: 'Sija',
+    title: 'Sijos',
+    subtitle: 'Surenkamos gelžbetoninės sijos',
+    description:
+      'Stačiakampio skerspjūvio sija gaminama gamykloje su apatine armatūra ir išleistomis apkabomis. Sumontavus ji užbetonuojama kartu su perdangos monolitu ir veikia kaip viena kompozitinė konstrukcija. Tinka didelėms angoms, perdangų atramoms ir sąramoms.',
+    imageUrl: '/sijos.webp',
+    imagePngUrl: '/sijos.png',
+    alt: 'Surenkama gelžbetoninė sija su išleistomis apkabomis ant dviejų atramų',
+    isNew: true,
+    parameters: [
+      { label: 'Skerspjūvis', value: 'pagal projektą', confirmed: true },
+      { label: 'Ilgis', value: 'iki 14 m', confirmed: true },
+      { label: 'Betonas', value: '≥ C30/37', confirmed: false },
+    ],
+    targetSlug: 'dokumentai',
+    ctaLabel: 'Produkto specifikacija',
+    ctaAction: 'view',
+    analysisCtaLabel: 'Gauti projekto analizę',
+    calculatorLabel: '',
+    highlights:
+      'Veikia kartu su perdangos monolitu\nLygus gamyklinis apačios paviršius\nIlgis iki 14 m',
+    downloadsTitle: 'Techninė medžiaga:',
+    publishedInCarousel: true,
+    sortOrder: 6,
+    downloads: sharedDownloads(),
+  },
+  {
+    slug: 'cokolio',
+    name: 'Cokolio plokštės',
+    tabSubtitle: 'Su PIR arba be',
+    badge: 'Cokolio plokštė',
+    title: 'Cokolio plokštės',
+    subtitle: 'Vienasluoksnės ir apšiltintos cokolio plokštės',
+    description:
+      'Cokolio plokštė uždaro pastato apačią tarp kolonų ir yra pagrindas sandwich ar kitam fasadui. Gaminama vienasluoksnė (200 mm) arba apšiltinta – su gamykloje įrengta PIR izoliacija ir išoriniu gelžbetonio sluoksniu. Betonas parenkamas aplinkai, kurią veikia šaltis, drėgmė ir kelių druskos.',
+    imageUrl: '/cokolio_plokstes.webp',
+    imagePngUrl: '/cokolio_plokstes.png',
+    alt: 'Apšiltinta cokolio plokštė: vidinis gelžbetonio sluoksnis, PIR izoliacija ir išorinis sluoksnis',
+    isNew: true,
+    parameters: [
+      {
+        label: 'Storis',
+        value: '200 mm (vienasluoksnė); apšiltinta – pagal projektą',
+        confirmed: true,
+      },
+      { label: 'Aukštis / ilgis', value: 'pagal projektą; ilgis iki 14 m', confirmed: true },
+      { label: 'Betonas', value: '≥ C30/37; XF4 aplinkai – pagal projektą', confirmed: true },
+    ],
+    targetSlug: 'dokumentai',
+    ctaLabel: 'Produkto specifikacija',
+    ctaAction: 'view',
+    analysisCtaLabel: 'Gauti projekto analizę',
+    calculatorLabel: '',
+    highlights: 'Su PIR izoliacija arba be jos\nAtsparios šalčiui ir druskoms\nJungiamos su kolonomis',
+    downloadsTitle: 'Techninė medžiaga:',
+    publishedInCarousel: true,
+    sortOrder: 7,
+    downloads: sharedDownloads(),
   },
   {
     slug: 'balkonai',
     name: 'Balkonai',
     tabSubtitle: 'Su terminėmis jungtimis',
-    badge: 'Balkonai',
+    badge: 'Balkonas',
     title: 'Balkonai',
-    subtitle: 'Balkonų plokštės su termoizoliacinėmis jungtimis',
+    subtitle: 'Balkonų plokštės su šiluminio atskyrimo elementais',
     description:
-      'Balkono plokštė gaminama gamykloje kartu su termoizoliacinės jungties elementu. Aikštelėje ji sumontuojama ir sujungiama su perdangos monolitiniu sluoksniu, o jungtis sumažina šalčio tiltelį tarp balkono ir pastato.',
-    imageUrl: '/balkonai.png',
+      'Gaminame dviem būdais: Filigran balkoną, kuris užbetonuojamas kartu su perdangos monolitu, ir visiškai surenkamą masyvų balkoną. Šiluminio atskyrimo elementas (Peikko arba Schöck) įrengiamas gamykloje – jis sumažina šalčio tiltelį tarp balkono ir pastato. Balkono plokštė – iki 3,0 m pločio.',
+    imageUrl: '/balkonai_v2.webp',
+    imagePngUrl: '/balkonai_v2.png',
+    alt: 'Balkono plokštė su armatūra ir šiluminio atskyrimo elementu prie perdangos',
+    parameters: [
+      { label: 'Plotis', value: 'iki 3,0 m', confirmed: false },
+      { label: 'Šiluminė jungtis', value: 'Peikko arba Schöck', confirmed: false },
+      {
+        label: 'Skaičiavimas',
+        value: 'projektuotojas, pagal jungties gamintojo reikalavimus',
+        confirmed: false,
+      },
+    ],
     targetSlug: 'balkonai',
     ctaLabel: 'Produkto specifikacija',
     ctaAction: 'view',
     analysisCtaLabel: 'Gauti projekto analizę',
     calculatorLabel: '',
-    highlights: 'Jungtis įrengta gamykloje\nMažesnis šalčio tiltelis\nMontuojama kartu su perdanga',
+    highlights:
+      'Filigran arba visiškai surenkamas\nŠiluminio atskyrimo elementas gamykloje\nPlotis iki 3,0 m',
     downloadsTitle: 'Techninė medžiaga:',
     publishedInCarousel: true,
-    sortOrder: 4,
-    downloads: defaultDownloads('balkonai'),
+    sortOrder: 8,
+    downloads: sharedDownloads(),
   },
   {
     slug: 'kitos-konstrukcijos',
@@ -136,9 +281,9 @@ export const SLIDE_SEEDS: SlideSeed[] = [
     tabSubtitle: 'Pagal individualų projektą',
     badge: 'Kitos konstrukcijos',
     title: 'Kitos konstrukcijos',
-    subtitle: 'Sijos, laiptinių sienos, Berlyno sienelės, inžineriniai statiniai',
+    subtitle: 'Laiptinių ir šachtų sienos, Berlyno sienelės, inžineriniai statiniai',
     description:
-      'Pagal individualų projektą gaminame ir kitus surenkamus-monolitinius elementus: sijų, laiptinių ir šachtų sienas, Berlyno sieneles, pamatų ir didelių apkrovų sienų konstrukcijas. Sprendimą parengia mūsų projektavimo skyrius.',
+      'Pagal individualų projektą gaminame ir kitus surenkamus-monolitinius elementus: laiptinių ir šachtų sienas, Berlyno sieneles, pamatų ir didelių apkrovų sienų konstrukcijas. Sprendimą parengia mūsų projektavimo skyrius.',
     imageUrl: '/kitos_konstrukcijos.png',
     targetSlug: 'inzineriniai',
     ctaLabel: 'Aptarti savo konstrukciją',
@@ -148,7 +293,7 @@ export const SLIDE_SEEDS: SlideSeed[] = [
     highlights: 'Pagal individualų projektą\nProjektuojame patys\nInžineriniams statiniams',
     downloadsTitle: 'Techninė medžiaga:',
     publishedInCarousel: true,
-    sortOrder: 5,
-    downloads: defaultDownloads('kitos_konstrukcijos'),
+    sortOrder: 9,
+    downloads: sharedDownloads(),
   },
 ];

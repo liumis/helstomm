@@ -47,7 +47,7 @@ export default {
       });
     };
     setTimeout(runQueue, 20_000);
-    setInterval(runQueue, 15 * 60 * 1000);
+    setInterval(runQueue, 60 * 1000);
     strapi.log.info('CMS bootstrap complete.');
   },
 };

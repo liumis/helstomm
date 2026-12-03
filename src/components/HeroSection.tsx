@@ -46,8 +46,8 @@ export const HeroSection: React.FC<Props> = ({
         className="absolute top-0 left-0 right-0 z-0 bg-cover bg-no-repeat transition-all duration-500 bg-slate-950"
         style={{
           height: bgHeight,
-          backgroundPosition: "right bottom",
-          backgroundImage: `linear-gradient(to right, rgba(8, 14, 28, 0.28) 0%, rgba(8, 14, 28, 0.12) 55%, rgba(8, 14, 28, 0.04) 100%), url('${block.backgroundUrl}')`,
+          backgroundPosition: "center center",
+          backgroundImage: `linear-gradient(to bottom, rgba(8, 14, 28, 0.48) 0%, rgba(8, 14, 28, 0.28) 42%, rgba(8, 14, 28, 0.52) 100%), url('${block.backgroundUrl}')`,
         }}
       ></div>
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">

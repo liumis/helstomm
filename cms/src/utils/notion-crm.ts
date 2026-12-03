@@ -45,6 +45,7 @@ export type NotionCrmEvent = {
   consent?: boolean;
   summary?: string;
   personId?: string;
+  audience?: string;
   position?: string;
   program?: string;
   groupDate?: string;
@@ -78,10 +79,10 @@ function token() {
 
 function ds() {
   return {
-    people: process.env.NOTION_DS_PEOPLE || DEFAULT_DS.people,
+    people: process.env.NOTION_DS_ZMONES || process.env.NOTION_DS_PEOPLE || DEFAULT_DS.people,
     companies: process.env.NOTION_DS_COMPANIES || DEFAULT_DS.companies,
-    usage: process.env.NOTION_DS_USAGE || DEFAULT_DS.usage,
-    catalog: process.env.NOTION_DS_CATALOG || DEFAULT_DS.catalog,
+    usage: process.env.NOTION_DS_WWW || process.env.NOTION_DS_USAGE || DEFAULT_DS.usage,
+    catalog: process.env.NOTION_DS_SKAICIUOKLES || process.env.NOTION_DS_CATALOG || DEFAULT_DS.catalog,
     academyPrograms: process.env.NOTION_DS_ACADEMY_PROGRAMS || DEFAULT_DS.academyPrograms,
     academyEvents: process.env.NOTION_DS_ACADEMY_EVENTS || DEFAULT_DS.academyEvents,
     trainingRegs: process.env.NOTION_DS_TRAINING_REGS || DEFAULT_DS.trainingRegs,
@@ -124,6 +125,7 @@ function todayDate() {
 }
 
 function vilniusDateTime() {
+  const now = new Date();
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/Vilnius',
     year: 'numeric',
@@ -133,9 +135,13 @@ function vilniusDateTime() {
     minute: '2-digit',
     second: '2-digit',
     hour12: false,
-  }).formatToParts(new Date());
+    timeZoneName: 'longOffset',
+  }).formatToParts(now);
   const get = (type: string) => parts.find((part) => part.type === type)?.value || '00';
-  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}:${get('second')}`;
+  const offsetRaw = parts.find((part) => part.type === 'timeZoneName')?.value || 'GMT+02:00';
+  const offset = offsetRaw.replace(/GMT|UTC/gi, '') || '+02:00';
+  const normalized = offset.includes(':') ? offset : `${offset}:00`;
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}:${get('second')}${normalized.startsWith('+') || normalized.startsWith('-') ? normalized : `+${normalized}`}`;
 }
 
 function httpUrl(value?: string) {
@@ -178,17 +184,39 @@ async function withPersonLock<T>(email: string, fn: () => Promise<T>) {
 export function actionLabel(action: NotionCrmEvent['action']) {
   if (action === 'ask') return 'Klausti konstruktoriaus';
   if (action === 'download') return 'Parsisiųstas PDF';
-  if (action === 'training') return 'Mokymų registracija';
-  if (action === 'contact') return 'Kontaktų užklausa';
   if (action === 'analysis') return 'Projekto analizė';
-  if (action === 'view' || action === 'notify' || action === 'register') return 'Peržiūra';
+  if (action === 'contact') return 'Užklausos forma';
+  if (action === 'notify') return 'Naujienlaiškio prenumerata';
+  if (action === 'register' || action === 'view' || action === 'training') return 'Registracija';
   return 'Atrakinti rezultatai';
 }
 
 function peopleSource(action: NotionCrmEvent['action']) {
-  if (action === 'training') return ['Seminaras / webinaras', 'Mokymai', 'Skaičiuklė'];
-  if (action === 'contact' || action === 'analysis') return ['Svetainė', 'Skaičiuklė'];
-  return ['Skaičiuklė'];
+  if (action === 'notify') return 'WWW naujienlaiškio prenumerata';
+  if (action === 'calculation' || action === 'download') return 'Skaičiuoklė';
+  if (action === 'register' || action === 'view' || action === 'training') return 'WWW registracija';
+  return 'WWW užklausos forma';
+}
+
+function veiklosPobudis(role?: string) {
+  const folded = fold(role);
+  if (!folded) return '';
+  if (folded.includes('vystytoj')) return 'Vystytojas';
+  if (folded.includes('rangov')) return 'Rangovas';
+  if (folded.includes('montuot') || folded.includes('statybin')) return 'Montuotojas';
+  if (folded.includes('konstruktor')) return 'Konstruktorius';
+  if (folded.includes('architekt')) return 'Architektas';
+  if (folded.includes('priziur') || folded.includes('technin')) return 'Techninis prižiūrėtojas';
+  if (folded.includes('projektuotoj')) return 'Konstruktorius';
+  return 'Kita';
+}
+
+function audienceLabel(event: NotionCrmEvent) {
+  const raw = fold(event.audience || event.landingPath || event.pageUrl);
+  if (raw.includes('vystytoj')) return 'Vystytojai';
+  if (raw.includes('statybin')) return 'Statybininkai';
+  if (raw.includes('projektuotoj')) return 'Projektuotojai';
+  return '';
 }
 
 export function activitySource(event: NotionCrmEvent) {
@@ -426,16 +454,51 @@ async function queryMany(dataSourceId: string, filter?: unknown, pageSize = 50) 
   return (json.results || []) as any[];
 }
 
+function emailFilter(prop: PropInfo, email: string) {
+  if (prop.type === 'rich_text') return { property: prop.name, rich_text: { equals: email } };
+  return { property: prop.name, email: { equals: email } };
+}
+
 async function findPerson(schema: SourceSchema, email: string) {
-  const prop = findProp(schema, 'El. paštas', 'El. pastas', 'Email');
-  if (!prop) return null;
   const lower = email.toLowerCase();
-  const found = await queryFirst(schema.id, { property: prop.name, email: { equals: lower } });
-  if (found) return found;
-  if (email !== lower) {
-    return queryFirst(schema.id, { property: prop.name, email: { equals: email } });
+  const current = findProp(schema, 'El. paštas', 'El. pastas', 'Email');
+  if (current) {
+    const found = await queryFirst(schema.id, emailFilter(current, lower));
+    if (found) return found;
+  }
+  const previous = findProp(schema, 'Senas el. paštas', 'Senas el. pastas');
+  if (previous) {
+    const found = await queryFirst(schema.id, emailFilter(previous, lower));
+    if (found) return found;
   }
   return null;
+}
+
+function pageFieldEmpty(page: any, ...aliases: string[]) {
+  const wanted = aliases.map((item) => fold(item));
+  const props = page?.properties || {};
+  for (const [name, value] of Object.entries(props) as Array<[string, any]>) {
+    if (!wanted.includes(fold(name))) continue;
+    if (value?.type === 'phone_number') return !String(value.phone_number || '').trim();
+    if (value?.type === 'email') return !String(value.email || '').trim();
+    if (value?.type === 'url') return !String(value.url || '').trim();
+    if (value?.type === 'rich_text') {
+      return !((value.rich_text || []) as Array<{ plain_text?: string }>)
+        .map((item) => item.plain_text || '')
+        .join('')
+        .trim();
+    }
+    if (value?.type === 'title') {
+      return !((value.title || []) as Array<{ plain_text?: string }>)
+        .map((item) => item.plain_text || '')
+        .join('')
+        .trim();
+    }
+    if (value?.type === 'select') return !String(value.select?.name || '').trim();
+    if (value?.type === 'status') return !String(value.status?.name || '').trim();
+    if (value?.type === 'date') return !String(value.date?.start || '').trim();
+  }
+  return true;
 }
 
 async function findCompany(schema: SourceSchema, company: string) {
@@ -493,7 +556,7 @@ async function findCatalogPage(code?: string, title?: string) {
 
 async function createPage(dataSourceId: string, properties: Record<string, unknown>) {
   return notion('/pages', 'POST', {
-    parent: { data_source_id: dataSourceId },
+    parent: { type: 'data_source_id', data_source_id: dataSourceId },
     properties,
   });
 }
@@ -523,42 +586,46 @@ async function upsertCompany(event: NotionCrmEvent, companySchema: SourceSchema)
   return { companyId: created.id as string, companyName };
 }
 
-async function upsertPerson(event: NotionCrmEvent, peopleSchema: SourceSchema, companyId: string) {
-  const email = clip(event.email, 180);
+async function upsertPerson(event: NotionCrmEvent, peopleSchema: SourceSchema) {
+  const email = clip(event.email, 180).toLowerCase();
   const name = displayName(event) || email;
   const existingById = await pageExists(event.personId);
   let person = existingById || (await findPerson(peopleSchema, email));
   let personIsNew = false;
+  const today = todayDate();
+  const companyNote = clip(event.company, 160) ? `Įmonė (WWW): ${clip(event.company, 160)}` : '';
 
   if (!person) {
     personIsNew = true;
     const properties: Record<string, unknown> = {};
     setText(properties, peopleSchema, ['Vardas pavardė', 'Vardas pavarde'], name);
-    setText(properties, peopleSchema, ['El. paštas', 'El. pastas'], email.toLowerCase());
+    setText(properties, peopleSchema, ['El. paštas', 'El. pastas'], email);
     setText(properties, peopleSchema, ['Telefonas'], event.phone);
-    setSelectFirst(properties, peopleSchema, ['Šaltinis', 'Saltinis'], peopleSource(event.action));
+    setText(properties, peopleSchema, ['Pareigos'], event.position || event.role);
+    if (companyNote) setText(properties, peopleSchema, ['Pastabos'], companyNote);
+    setSelect(properties, peopleSchema, ['Veiklos pobūdis'], veiklosPobudis(event.role || event.position));
+    setSelect(properties, peopleSchema, ['Šaltinis', 'Saltinis'], peopleSource(event.action));
+    setSelect(properties, peopleSchema, ['Kontakto būsena', 'Kontakto busena'], 'Patikrinti');
     setSelect(properties, peopleSchema, ['Sutikimas'], event.consent ? 'Sutiko gauti' : 'Nežinoma');
-    if (event.consent) setText(properties, peopleSchema, ['Sutikimo data'], todayDate());
-    setText(properties, peopleSchema, ['Pirmas kontaktas'], todayDate());
-    setSelect(properties, peopleSchema, ['Žingsnis', 'Zingsnis'], '2. Edukuoti');
-    setText(
-      properties,
-      peopleSchema,
-      ['Pastabos'],
-      `Registracija svetainėje: ${clip(event.code || event.title, 40)}, projektas „${clip(event.projectName, 120)}“`
-    );
-    setRelation(properties, peopleSchema, ['Įmonė', 'Imone'], companyId);
+    if (event.consent) setText(properties, peopleSchema, ['Sutikimo data'], today);
+    setText(properties, peopleSchema, ['Pirmas kontaktas'], today);
+    setText(properties, peopleSchema, ['Paskutinis kontaktas'], today);
     person = await createPage(ds().people, properties);
     return { person, personIsNew };
   }
 
   const patch: Record<string, unknown> = {};
-  const hasCompany = relationIds(person, 'imone').length > 0 || relationIds(person, fold('Įmonė')).length > 0;
-  if (companyId && !hasCompany) setRelation(patch, peopleSchema, ['Įmonė', 'Imone'], companyId);
+  setText(patch, peopleSchema, ['Paskutinis kontaktas'], today);
+  if (event.phone && pageFieldEmpty(person, 'Telefonas')) {
+    setText(patch, peopleSchema, ['Telefonas'], event.phone);
+  }
+  if ((event.position || event.role) && pageFieldEmpty(person, 'Pareigos')) {
+    setText(patch, peopleSchema, ['Pareigos'], event.position || event.role);
+  }
   const consentNow = fold(richTextOf(person, 'sutikimas'));
   if (event.consent && consentNow !== fold('Atsisakė')) {
     setSelect(patch, peopleSchema, ['Sutikimas'], 'Sutiko gauti');
-    setText(patch, peopleSchema, ['Sutikimo data'], todayDate());
+    setText(patch, peopleSchema, ['Sutikimo data'], today);
   }
   if (Object.keys(patch).length > 0) {
     await notion(`/pages/${person.id}`, 'PATCH', { properties: patch }).catch(() => null);
@@ -567,31 +634,34 @@ async function upsertPerson(event: NotionCrmEvent, peopleSchema: SourceSchema, c
 }
 
 async function createUsage(event: NotionCrmEvent, usageSchema: SourceSchema, personId: string, personIsNew: boolean) {
-  const catalogId = await findCatalogPage(event.code, event.title);
+  const isCalculatorAction = event.action === 'calculation' || event.action === 'download';
+  const catalogId = isCalculatorAction ? await findCatalogPage(event.code, event.title) : '';
   const name = displayName(event) || clip(event.email);
-  const usageTitle = [clip(event.code, 40) || clip(event.title, 80), actionLabel(event.action), name].filter(Boolean).join(' · ');
+  const email = clip(event.email, 180).toLowerCase();
+  const action = actionLabel(event.action);
+  const usageTitle = `${action} – ${email} – ${todayDate()}`;
   const usageProps: Record<string, unknown> = {};
   setText(usageProps, usageSchema, ['Įrašas', 'Irasas'], usageTitle);
   setSelect(usageProps, usageSchema, ['Šaltinis', 'Saltinis'], 'Svetainė API');
-  setSelectFirst(usageProps, usageSchema, ['Veiksmas'], [actionLabel(event.action), 'Peržiūra']);
+  setSelect(usageProps, usageSchema, ['Veiksmas'], action);
   setSelect(
     usageProps,
     usageSchema,
     ['Atėjo iš', 'Atejo is'],
     event.action === 'training' ? 'Mokymai / renginys' : activitySource(event)
   );
-  setText(usageProps, usageSchema, ['El. paštas', 'El. pastas'], event.email);
+  setText(usageProps, usageSchema, ['El. paštas', 'El. pastas'], email);
   setText(usageProps, usageSchema, ['Vardas pavardė', 'Vardas pavarde'], name);
   setText(usageProps, usageSchema, ['Įmonė', 'Imone'], event.company);
   setText(usageProps, usageSchema, ['Projektas'], event.projectName);
-  setText(usageProps, usageSchema, ['Santrauka', 'Pastabos', 'Komentaras'], event.summary || event.question);
   setText(usageProps, usageSchema, ['UTM kampanija'], event.utmCampaign);
-  setText(usageProps, usageSchema, ['Nuoroda (referrer)'], httpUrl(event.referrer) || httpUrl(event.pageUrl));
+  setText(usageProps, usageSchema, ['Nuoroda (referrer)'], httpUrl(event.referrer));
   setText(usageProps, usageSchema, ['Data'], vilniusDateTime());
   setCheckbox(usageProps, usageSchema, ['Sutiko gauti naujienas'], Boolean(event.consent));
   setCheckbox(usageProps, usageSchema, ['Naujas kontaktas'], personIsNew);
   setRelation(usageProps, usageSchema, ['Kontaktas CRM'], personId);
-  setRelation(usageProps, usageSchema, ['Skaičiuoklė', 'Skaiciuokle', 'Skaičiuokle'], catalogId);
+  if (catalogId) setRelation(usageProps, usageSchema, ['Skaičiuoklė', 'Skaiciuokle', 'Skaičiuokle'], catalogId);
+  setSelect(usageProps, usageSchema, ['Auditorija'], audienceLabel(event));
   await createPage(ds().usage, usageProps);
 }
 
@@ -718,7 +788,7 @@ export async function syncWebsiteEventToNotion(event: NotionCrmEvent, log?: Logg
     return { skipped: true as const };
   }
 
-  const email = clip(event.email, 180);
+  const email = clip(event.email, 180).toLowerCase();
   if (!email || !email.includes('@')) {
     log?.warn('Notion CRM skipped: email missing.');
     return { skipped: true as const };
@@ -727,19 +797,17 @@ export async function syncWebsiteEventToNotion(event: NotionCrmEvent, log?: Logg
   try {
     return await withPersonLock(email, async () => {
       const peopleSchema = await loadSchema(ds().people);
-      const companySchema = await loadSchema(ds().companies);
-      const { companyId } = await upsertCompany(event, companySchema);
-      const { person, personIsNew } = await upsertPerson({ ...event, email }, peopleSchema, companyId);
+      const { person, personIsNew } = await upsertPerson({ ...event, email }, peopleSchema);
 
       if (event.action === 'training') {
-        await writeTrainingRegistration({ ...event, email }, person.id, companyId, personIsNew);
-      } else {
-        const usageSchema = await loadSchema(ds().usage);
-        await createUsage({ ...event, email }, usageSchema, person.id, personIsNew);
+        await writeTrainingRegistration({ ...event, email }, person.id, '', personIsNew);
       }
 
+      const usageSchema = await loadSchema(ds().usage);
+      await createUsage({ ...event, email }, usageSchema, person.id, personIsNew);
+
       log?.info(`Notion CRM synced ${event.action} ${event.code || ''}`);
-      return { skipped: false as const, personId: person?.id as string, companyId, newPerson: personIsNew };
+      return { skipped: false as const, personId: person?.id as string, companyId: '', newPerson: personIsNew };
     });
   } catch (error) {
     log?.error(`Notion CRM sync failed: ${String(error).slice(0, 300)}`);

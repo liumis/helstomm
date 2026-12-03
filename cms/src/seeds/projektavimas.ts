@@ -33,7 +33,7 @@ export type DesignCategorySeed = {
   cardTheme?: 'standard' | 'eco';
   cardTargetSlug?: string;
   cardCtaLabel?: string;
-  cardIconKey?: 'pastatai' | 'inzineriniai' | 'tvarus';
+  cardIconKey?: 'pastatai' | 'inzineriniai' | 'tvarus' | 'moduliniai';
   sortOrder: number;
   hotspots: DesignHotspotSeed[];
 };
@@ -77,29 +77,48 @@ const BUILDING_HOTSPOTS: DesignHotspotSeed[] = [
 
 const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
   {
-    title: 'Vandeniui nepralaidi sienos jungtis',
+    title: 'Filigran rūsio sienos',
     description:
-      'Surenkamų sienų sujungimas su monolitinio užpildo branduoliu, garantuojantis 100% hidroizoliacinį sandarumą pagal W-4/W-8 standartus.',
-    techDetail: 'Aukštas atsparumas gruntiniams vandenims',
-    xPct: 25,
-    yPct: 30,
-    productSlug: 'inzineriniai',
+      'Gamykloje pagamintos dvigubos sienos rūsiui, kameroms ir požeminiams statiniams. Užtikrina lygų paviršių ir greitą montavimą be klojinių.',
+    techDetail: 'Sienutės 50–70 mm | Betono klasė C30/37–C35/45',
+    xPct: 42,
+    yPct: 40,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Perdangos plokštė',
+    description:
+      'Surenkama-monolitinė perdanga sujungia požemines sienas į vientisą karkasą. Tinka rūsiams, kameroms ir rezervuarams.',
+    techDetail: 'Projektuojamas storis pagal apkrovą',
+    xPct: 52,
+    yPct: 22,
+    productSlug: 'perdangos',
   },
   {
     title: 'Berlyno sienelės sulaikymo karkasas',
     description:
       'Aukšto atsparumo gruntų sulaikymo sienos, tinkamos atviroms iškasoms bei šalia esantiems pamatams apsaugoti.',
     techDetail: 'Didelė laikomoji galia lenkimui ir šlyčiai',
-    xPct: 65,
-    yPct: 40,
+    xPct: 68,
+    yPct: 44,
     productSlug: 'inzineriniai',
   },
   {
-    title: 'Surenkamas rezervuaro dugno ir sienų mazgas',
-    description: 'Rezervuarams ir valymo įrenginiams skirti kompozitiniai mazgai be tradicinių sunkiųjų klojinių.',
-    techDetail: 'Ilgaamžis betonas C35/45 XF2/XD3',
-    xPct: 50,
-    yPct: 75,
+    title: 'Vandeniui nepralaidi sienos jungtis',
+    description:
+      'Surenkamų sienų sujungimas su monolitinio užpildo branduoliu, garantuojantis hidroizoliacinį sandarumą pagal W-4/W-8 standartus.',
+    techDetail: 'Aukštas atsparumas gruntiniams vandenims',
+    xPct: 38,
+    yPct: 54,
+    productSlug: 'inzineriniai',
+  },
+  {
+    title: 'Poliniai pamatai',
+    description:
+      'Poliai perima apkrovas į laikantįjį gruntą ir leidžia statyti požemines konstrukcijas esant silpnam gruntui.',
+    techDetail: 'Polių skerspjūvis ir gylis pagal geologiją',
+    xPct: 48,
+    yPct: 82,
     productSlug: 'inzineriniai',
   },
 ];
@@ -148,9 +167,9 @@ export const DESIGN_CATEGORY_SEEDS: DesignCategorySeed[] = [
     subtitle: '',
     pageIntro:
       '„Filigran“ kompozitinės konstrukcijos – pažangus sprendimas inžineriniams statiniams, sujungiantis monolito vientisumą ir gamyklinį tikslumą, garantuojantys ypatingą tvirtumą ir trumpiausią montavimo laiką.',
-    diagramTitle: 'INŽINERINIŲ STATINIŲ MAZGAI',
-    diagramSubtitle: 'Spustelėkite aktyvias nuorodas, kad pamatytumėte požeminių bei atraminių konstrukcijų jungtis',
-    diagramImageUrl: '/kitos_konstrukcijos.png',
+    diagramTitle: 'INŽINERINIŲ STATINIŲ KONSTRUKCINIS MODELIS',
+    diagramSubtitle: 'Spustelėkite išnašas, kad pamatytumėte požeminių bei atraminių konstrukcijų jungtis',
+    diagramImageUrl: '/Berlyno.png',
     assemblyTitle: 'LENGVAS SURINKIMAS KIEKVIENAM MONTUOTOJUI',
     assemblyCaption: 'Inžinerinių atraminių sienelių ir požeminių statinių Filigran karkaso montavimo instrukcija.',
     assemblyBackgroundUrl: 'https://images.unsplash.com/photo-1541888946425-d0fbb186a5b7?auto=format&fit=crop&q=80&w=1200',
@@ -202,6 +221,38 @@ export const DESIGN_CATEGORY_SEEDS: DesignCategorySeed[] = [
     cardIconKey: 'tvarus',
     sortOrder: 3,
     hotspots: BUILDING_HOTSPOTS,
+  },
+  {
+    slug: 'moduliniai-statiniai',
+    name: 'Moduliniai statiniai ir slėptuvės',
+    menuTitle: 'Moduliniai statiniai ir slėptuvės',
+    menuIconName: 'Container',
+    badge: 'MS ir slėptuvės',
+    pageTitle: 'MODULINIAI STATINIAI IR SLĖPTUVĖS',
+    subtitle: 'Transportuojami betoniniai moduliai ir apsauginiai civiliniai statiniai',
+    pageIntro:
+      'Betoniniai moduliniai statiniai (MS) ir slėptuvės – atskira Helstomm sritis šalia Filigran pastatų karkaso. Gaminame transportuojamus betoninius namus ir pilnai autonomines požemines ar antžemines slėptuves.',
+    diagramTitle: '',
+    diagramSubtitle: '',
+    diagramImageUrl: '/modulinis-statinys.jpg',
+    assemblyTitle: '',
+    assemblyCaption: '',
+    assemblyBackgroundUrl: '',
+    ctaLabel: 'Susisiekti',
+    showInMenu: true,
+    showOnHome: true,
+    cardBadge: 'MS ir slėptuvės',
+    cardTitle: 'Moduliniai statiniai ir slėptuvės',
+    cardDescription:
+      'Transportuojami betoniniai moduliniai statiniai ir apsauginiai civiliniai statiniai – požeminės ir antžeminės slėptuvės.',
+    cardImageUrl: '/modulinis-statinys.jpg',
+    cardBadgeIcon: 'Shield',
+    cardTheme: 'standard',
+    cardTargetSlug: 'moduliniai-statiniai',
+    cardCtaLabel: 'Sužinoti daugiau',
+    cardIconKey: 'moduliniai',
+    sortOrder: 4,
+    hotspots: [],
   },
   {
     slug: 'gyvenamieji-namai',

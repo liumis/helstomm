@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import type { CalculatorDef } from '../../data/calculators';
+import { isCalcGuestAccess } from '../../lib/calcGuest';
 
 interface Props {
   calculator: CalculatorDef;
@@ -94,6 +95,11 @@ export const CalculatorView: React.FC<Props> = ({ calculator, onClose }) => {
           } else if (script.textContent?.trim()) {
             runInlineScript(script.textContent);
           }
+        }
+
+        if (!cancelled && isCalcGuestAccess()) {
+          const unlock = (window as { unlock?: (pr?: string, co?: string) => void }).unlock;
+          if (typeof unlock === 'function') unlock('Vidaus peržiūra', 'Helstomm');
         }
       })
       .catch(() => undefined);

@@ -522,6 +522,11 @@ export async function seedSlides(strapi: Core.Strapi) {
       title: slide.title,
       subtitle: slide.subtitle,
       description: slide.description,
+      imageUrl: slide.imageUrl,
+      imagePngUrl: slide.imagePngUrl || '',
+      alt: slide.alt || '',
+      isNew: Boolean(slide.isNew),
+      parameters: slide.parameters || [],
       targetSlug: slide.targetSlug,
       ctaLabel: slide.ctaLabel,
       ctaAction: slide.ctaAction,
@@ -529,6 +534,8 @@ export async function seedSlides(strapi: Core.Strapi) {
       calculatorLabel: slide.calculatorLabel,
       highlights: slide.highlights,
       downloadsTitle: slide.downloadsTitle,
+      sortOrder: slide.sortOrder,
+      downloads: slide.downloads,
     };
 
     if (existing?.documentId) {
@@ -551,6 +558,10 @@ export async function seedSlides(strapi: Core.Strapi) {
         subtitle: slide.subtitle,
         description: slide.description,
         imageUrl: slide.imageUrl,
+        imagePngUrl: slide.imagePngUrl || '',
+        alt: slide.alt || '',
+        isNew: Boolean(slide.isNew),
+        parameters: slide.parameters || [],
         targetSlug: slide.targetSlug,
         ctaLabel: slide.ctaLabel,
         ctaAction: slide.ctaAction,

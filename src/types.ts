@@ -8,6 +8,7 @@ export type PageView =
   | "individuali-statyba"
   | "tvarus-pastatas"
   | "inzineriniai"
+  | "moduliniai-statiniai"
   | "dviguba-siena"
   | "thermal-siena"
   | "perdangos"
@@ -25,6 +26,11 @@ export interface CarouselDownload {
   url: string;
   icon: CarouselDownloadIcon;
 }
+export interface CarouselParameter {
+  label: string;
+  value: string;
+  confirmed?: boolean;
+}
 export interface CarouselSlide {
   id: string;
   slug: string;
@@ -35,6 +41,10 @@ export interface CarouselSlide {
   subtitle: string;
   description: string;
   image: string;
+  imagePng?: string;
+  alt?: string;
+  isNew?: boolean;
+  parameters?: CarouselParameter[];
   targetSlug: string;
   ctaLabel: string;
   ctaAction?: "view" | "analysis";
@@ -105,7 +115,7 @@ export interface DesignCategoryItem {
   cardTheme: "standard" | "eco";
   cardTargetSlug: string;
   cardCtaLabel: string;
-  cardIconKey: "pastatai" | "inzineriniai" | "tvarus";
+  cardIconKey: "pastatai" | "inzineriniai" | "tvarus" | "moduliniai";
   sortOrder: number;
   hotspots: DesignHotspot[];
 }

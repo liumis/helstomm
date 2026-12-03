@@ -7,7 +7,7 @@ import {
   sendFormNotification,
   uploadFormFiles,
 } from '../../../utils/form-intake';
-import { rejectIfGuarded } from '../../../utils/form-guard';
+import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
 
 export default factories.createCoreController(
@@ -17,13 +17,17 @@ export default factories.createCoreController(
       if (await rejectIfGuarded(ctx)) return;
       const body = (ctx.request.body || {}) as Record<string, string>;
       const name = String(body.name || '').trim();
-      const email = String(body.email || '').trim();
+      const email = normalizeEmail(body.email);
       const phone = String(body.phone || '').trim();
       const company = String(body.company || '').trim();
       const details = String(body.details || '').trim();
+      const newsConsent = asBool(body.newsConsent ?? body.consent ?? body.naujienos);
 
       if (!name || !email) {
         return ctx.badRequest('Vardas ir el. paštas yra privalomi.');
+      }
+      if (!isValidEmail(email)) {
+        return ctx.badRequest('El. paštas neteisingas.');
       }
 
       const meta = getClientMeta(ctx);
@@ -65,7 +69,7 @@ export default factories.createCoreController(
         phone,
         projectName: company,
         pageUrl,
-        consent: false,
+        consent: newsConsent,
         summary: [
           details,
           uploadedFiles.attachmentNames.length > 0

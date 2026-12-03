@@ -1,4 +1,4 @@
-import type { CarouselDownloadIcon, CarouselSlide } from '../types';
+import type { CarouselDownloadIcon, CarouselParameter, CarouselSlide } from '../types';
 import { FALLBACK_SLIDES } from '../data/carouselSlides';
 
 const STRAPI_URL = (import.meta.env.VITE_STRAPI_URL as string | undefined)?.replace(/\/$/, '') || '';
@@ -23,6 +23,10 @@ type StrapiSlide = {
   subtitle?: string;
   description?: string;
   imageUrl?: string;
+  imagePngUrl?: string;
+  alt?: string;
+  isNew?: boolean;
+  parameters?: CarouselParameter[] | string | null;
   targetSlug?: string;
   ctaLabel?: string;
   ctaAction?: 'view' | 'analysis';
@@ -34,6 +38,26 @@ type StrapiSlide = {
   image?: StrapiMedia | StrapiMedia[] | null;
   downloads?: StrapiDownload[] | null;
 };
+
+function parseParameters(value: StrapiSlide['parameters']): CarouselParameter[] {
+  if (!value) return [];
+  let rows = value;
+  if (typeof value === 'string') {
+    try {
+      rows = JSON.parse(value);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(rows)) return [];
+  return rows
+    .filter((item) => item && item.label && item.value)
+    .map((item) => ({
+      label: String(item.label),
+      value: String(item.value),
+      confirmed: Boolean(item.confirmed),
+    }));
+}
 
 function mediaUrl(file?: StrapiMedia | StrapiMedia[] | null) {
   const item = Array.isArray(file) ? file[0] : file;
@@ -56,6 +80,10 @@ function mapSlide(row: StrapiSlide): CarouselSlide | null {
     subtitle: row.subtitle || '',
     description: row.description || '',
     image: mediaUrl(row.image) || row.imageUrl || '',
+    imagePng: row.imagePngUrl || '',
+    alt: row.alt || '',
+    isNew: Boolean(row.isNew),
+    parameters: parseParameters(row.parameters),
     targetSlug: row.targetSlug || row.slug,
     ctaLabel: row.ctaLabel || 'Produkto specifikacija',
     ctaAction: row.ctaAction === 'analysis' ? 'analysis' : 'view',
@@ -90,7 +118,27 @@ export async function fetchSlides(): Promise<CarouselSlide[]> {
     const rows: StrapiSlide[] = Array.isArray(payload.data) ? payload.data : [];
     const slides = rows.map(mapSlide).filter((item): item is CarouselSlide => item !== null);
 
-    return slides.length > 0 ? slides : FALLBACK_SLIDES;
+    if (slides.length === 0) return FALLBACK_SLIDES;
+
+    const bySlug = new Map(slides.map((slide) => [slide.slug, slide]));
+    return FALLBACK_SLIDES.map((fallback) => {
+      const row = bySlug.get(fallback.slug);
+      if (!row) return fallback;
+      return {
+        ...row,
+        imagePng: row.imagePng || fallback.imagePng,
+        alt: row.alt || fallback.alt,
+        isNew: row.isNew || fallback.isNew,
+        parameters:
+          row.parameters && row.parameters.length > 0
+            ? row.parameters
+            : fallback.parameters,
+        downloads:
+          fallback.downloads && fallback.downloads.length > 0
+            ? fallback.downloads
+            : row.downloads,
+      };
+    });
   } catch (error) {
     console.warn('Carousel: using local slides because CMS is unavailable.', error);
     return FALLBACK_SLIDES;

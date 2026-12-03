@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { calculatorPathForCode } from "../../data/calculators";
 import { SKAICIUOKLES_LISTS } from "../../data/skaiciuoklesMarkup";
 import { attributionPayload } from "../../lib/attribution";
+import { cmsPath } from "../../lib/cmsUrl";
+import { NewsConsentField } from "../NewsConsentField";
 import "../../skaiciuokles.css";
 
 type Audience = keyof typeof SKAICIUOKLES_LISTS;
@@ -104,6 +106,7 @@ export const SkaiciuoklesView: React.FC<Props> = ({
   const [notifyError, setNotifyError] = useState("");
   const [notifyDone, setNotifyDone] = useState(false);
   const [notifySending, setNotifySending] = useState(false);
+  const [notifyConsent, setNotifyConsent] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
   const activeFilter = useRef("visos");
 
@@ -156,6 +159,7 @@ export const SkaiciuoklesView: React.FC<Props> = ({
     setNotify({ code, title });
     setNotifyError("");
     setNotifyDone(false);
+    setNotifyConsent(false);
     try {
       const stored = JSON.parse(
         localStorage.getItem("helstomm-calc-reg") || "null",
@@ -208,7 +212,11 @@ export const SkaiciuoklesView: React.FC<Props> = ({
     setNotifySending(true);
     setNotifyError("");
     try {
-      const res = await fetch("/api/calculator-form", {
+      const formEl = event.currentTarget as HTMLFormElement;
+      const website =
+        (formEl.elements.namedItem("website") as HTMLInputElement | null)
+          ?.value || "";
+      const res = await fetch(cmsPath("/api/calculator-form"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -217,6 +225,9 @@ export const SkaiciuoklesView: React.FC<Props> = ({
           title: notify.title,
           name: "Praneškite man",
           email,
+          newsConsent: notifyConsent,
+          website,
+          audience,
           pageUrl: window.location.href,
           ...attributionPayload(),
         }),
@@ -321,6 +332,11 @@ export const SkaiciuoklesView: React.FC<Props> = ({
                   value={notifyEmail}
                   onChange={(event) => setNotifyEmail(event.target.value)}
                   required
+                />
+                <NewsConsentField
+                  checked={notifyConsent}
+                  onChange={setNotifyConsent}
+                  className="mt-3"
                 />
                 {notifyError && <div className="notify-err">{notifyError}</div>}
                 <button

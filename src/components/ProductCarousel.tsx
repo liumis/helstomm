@@ -25,6 +25,15 @@ import {
   type LucideIcon,
 } from "lucide-react";
 const CARD_BADGE_ICONS: Record<string, LucideIcon> = { Building, Shield, Leaf };
+
+function readGaminysId() {
+  const hash = window.location.hash.replace(/^#/, "");
+  const query = hash.includes("?") ? hash.slice(hash.indexOf("?") + 1) : "";
+  return (
+    new URLSearchParams(query).get("g") ||
+    new URLSearchParams(window.location.search).get("g")
+  );
+}
 const PastataiIcon = () => (
   <svg viewBox="0 0 83.667 83.667" className="w-full h-auto">
     <g>
@@ -79,6 +88,25 @@ const InzineriniaiIcon = () => (
     </g>
   </svg>
 );
+const ModuliniaiIcon = () => (
+  <svg viewBox="0 0 83.667 83.667" className="w-full h-auto">
+    <g>
+      <circle fill="#b8cd33" cx="41.834" cy="41.834" r="40.334" />
+      <path
+        fill="#ffffff"
+        d="M41.834,83.667C18.767,83.667,0,64.901,0,41.833S18.767,0,41.834,0s41.833,18.767,41.833,41.833-18.767,41.834-41.833,41.834ZM41.834,3C20.421,3,3,20.42,3,41.833s17.421,38.834,38.834,38.834,38.833-17.421,38.833-38.834S63.246,3,41.834,3Z"
+      />
+    </g>
+    <g fill="#0f172a">
+      <path d="M62.4,33.2h-8.6v-4.1c0-.7-.6-1.3-1.3-1.3h-21.2c-.7,0-1.3.6-1.3,1.3v4.1h-8.6c-.8,0-1.4.6-1.4,1.4v24.8c0,.8.6,1.4,1.4,1.4h41c.8,0,1.4-.6,1.4-1.4v-24.8c0-.8-.6-1.4-1.4-1.4ZM32.6,29.1h18.6v4.1h-18.6v-4.1ZM22.3,35.2h8.3v24.2h-8.3v-24.2ZM32.6,59.4v-24.2h18.6v24.2h-18.6ZM61.4,59.4h-8.2v-24.2h8.2v24.2Z" />
+      <rect x="25.2" y="39.1" width="3.1" height="4.6" />
+      <rect x="36.1" y="39.1" width="4.2" height="4.6" />
+      <rect x="43.4" y="39.1" width="4.2" height="4.6" />
+      <rect x="55.4" y="39.1" width="3.1" height="4.6" />
+      <path d="M36.4,52.2h11.9c.4,0,.7.3.7.7v5.5h-13.3v-5.5c0-.4.3-.7.7-.7Z" />
+    </g>
+  </svg>
+);
 const TvarusPastatasIcon = () => (
   <svg viewBox="0 0 83.667 83.667" className="w-full h-auto">
     <g>
@@ -123,6 +151,31 @@ export const ProductCarousel: React.FC<Props> = ({
     fetchEngineeringHelpBanner().then(setHelpBanner);
     fetchHomepageSettings().then(setHeadings);
   }, []);
+  useEffect(() => {
+    const apply = (scroll: boolean) => {
+      const id = readGaminysId();
+      if (id) {
+        const idx = slides.findIndex(
+          (slide) => slide.id === id || slide.slug === id,
+        );
+        if (idx >= 0) setActiveSlideIndex(idx);
+      }
+      if (
+        scroll &&
+        (window.location.hash.startsWith("#gaminiai") || Boolean(id))
+      ) {
+        requestAnimationFrame(() => {
+          document
+            .getElementById("gaminiai")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    };
+    apply(true);
+    const onHash = () => apply(true);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, [slides]);
   const nextSlide = () => {
     setActiveSlideIndex((prev) => (prev + 1) % slides.length);
   };
@@ -152,7 +205,9 @@ export const ProductCarousel: React.FC<Props> = ({
               {headings.processIntro}
             </p>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6">
+          <div
+            className={`grid grid-cols-2 gap-3 sm:gap-6 ${homeCards.length >= 4 ? "xl:grid-cols-4" : "md:grid-cols-3"}`}
+          >
             {homeCards.map((card, idx) => {
               const BadgeIcon =
                 CARD_BADGE_ICONS[card.cardBadgeIcon] || Building;
@@ -161,7 +216,9 @@ export const ProductCarousel: React.FC<Props> = ({
                   ? InzineriniaiIcon
                   : card.cardIconKey === "tvarus"
                     ? TvarusPastatasIcon
-                    : PastataiIcon;
+                    : card.cardIconKey === "moduliniai"
+                      ? ModuliniaiIcon
+                      : PastataiIcon;
               return (
                 <div
                   key={card.slug}
@@ -224,7 +281,10 @@ export const ProductCarousel: React.FC<Props> = ({
           </div>
         </div>
         {/* Section 2: SPRENDIMAI ŠIUOLAIKINEI STATYBAI (Carousel & Product Cards) */}
-        <div className="bg-[#F6F7F9] rounded-sm p-6 md:p-12 border border-[#C9CED6]">
+        <div
+          id="gaminiai"
+          className="scroll-mt-28 bg-[#F6F7F9] rounded-sm p-6 md:p-12 border border-[#C9CED6]"
+        >
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
             <div>
               <h2 className="text-2xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight">
@@ -260,22 +320,32 @@ export const ProductCarousel: React.FC<Props> = ({
             return (
               <div className="bg-white rounded-sm p-6 md:p-8 border border-slate-200/80 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div className="lg:col-span-5 h-64 lg:h-80 rounded-sm overflow-hidden relative flex items-center justify-center">
-                  <img
-                    src={current.image}
-                    alt={current.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="w-full h-full object-contain"
-                  />
+                  <picture className="w-full h-full">
+                    {current.image.endsWith(".webp") && current.imagePng ? (
+                      <source srcSet={current.image} type="image/webp" />
+                    ) : null}
+                    <img
+                      src={current.imagePng || current.image}
+                      alt={current.alt || current.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-contain"
+                    />
+                  </picture>
                   <div className="absolute top-4 left-4 bg-slate-950 text-[#b8cd33] px-3 py-1 rounded-sm text-xs font-medium uppercase tracking-wider">
                     {current.badge}
                   </div>
+                  {current.isNew && (
+                    <div className="absolute top-4 right-4 bg-[#b8cd33] text-slate-950 px-2.5 py-1 rounded-sm text-[10px] font-bold uppercase tracking-wider">
+                      Nauja
+                    </div>
+                  )}
                 </div>
                 <div className="lg:col-span-7 space-y-4">
                   <h3 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase">
                     {current.title}
                   </h3>
-                  <p className="text-[#b8cd33] font-bold text-sm">
+                  <p className="text-[#5F6F0E] font-bold text-sm">
                     {current.subtitle}
                   </p>
                   <p className="text-slate-600 text-sm leading-relaxed">
@@ -292,6 +362,21 @@ export const ProductCarousel: React.FC<Props> = ({
                         </span>
                       ))}
                     </div>
+                  )}
+                  {current.parameters && current.parameters.length > 0 && (
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-xs pt-1">
+                      {current.parameters.map((item) => (
+                        <div
+                          key={item.label}
+                          className="flex justify-between border-b border-slate-100 py-1"
+                        >
+                          <dt className="text-slate-500">{item.label}</dt>
+                          <dd className="font-semibold text-slate-800 text-right ml-3">
+                            {item.value}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
                   )}
                   {current.downloads.length > 0 && (
                     <div className="pt-4 border-t border-slate-100">
@@ -381,8 +466,13 @@ export const ProductCarousel: React.FC<Props> = ({
               <button
                 key={slide.id}
                 onClick={() => setActiveSlideIndex(idx)}
-                className={`p-3 rounded-sm text-left border transition-all text-xs font-medium cursor-pointer ${activeSlideIndex === idx ? "bg-slate-900 text-[#b8cd33] border-slate-900 " : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"}`}
+                className={`relative p-3 rounded-sm text-left border transition-all text-xs font-medium cursor-pointer ${activeSlideIndex === idx ? "bg-slate-900 text-[#b8cd33] border-slate-900 " : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"}`}
               >
+                {slide.isNew && (
+                  <span className="absolute -top-2 right-2 bg-[#b8cd33] text-slate-950 text-[9px] font-bold px-1.5 rounded-sm">
+                    NAUJA
+                  </span>
+                )}
                 <div className="truncate">{slide.name}</div>
                 <div className="text-[10px] text-slate-400 font-normal truncate">
                   {slide.tabSubtitle}

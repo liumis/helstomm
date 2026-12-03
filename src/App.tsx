@@ -9,6 +9,7 @@ import { ProjectsSection } from "./components/ProjectsSection";
 import { ManufacturingSection } from "./components/ManufacturingSection";
 import { SeoHead } from "./components/SeoHead";
 import { DesignPageView } from "./components/Views/DesignPageView";
+import { ModuliniaiView } from "./components/Views/ModuliniaiView";
 import { ProductPageView } from "./components/Views/ProductPageView";
 import { FALLBACK_DESIGN_CATEGORIES } from "./data/designCategories";
 import { FALLBACK_SEO_PAGES } from "./data/seo";
@@ -19,10 +20,12 @@ import { PrivacyView } from "./components/Views/PrivacyView";
 import { CalculatorView } from "./components/Views/CalculatorView";
 import { findCalculator } from "./data/calculators";
 import { TinklarastisView } from "./components/Views/TinklarastisView";
+import { FALLBACK_ARTICLES } from "./data/blogArticles";
 import { TrainingRegisterModal } from "./components/Modals/TrainingRegisterModal";
 import { ProjectAnalysisModal } from "./components/Modals/ProjectAnalysisModal";
 import { fetchSeoPages } from "./api/seo";
 import { captureAttribution } from "./lib/attribution";
+import { isCalcGuestAccess } from "./lib/calcGuest";
 import { CORE_VIEWS, pathForView, useAppRoute } from "./routing";
 const DESIGN_SLUGS = FALLBACK_DESIGN_CATEGORIES.map((item) => item.slug);
 export default function App() {
@@ -33,6 +36,7 @@ export default function App() {
   const [analysisModalOpen, setAnalysisModalOpen] = useState(false);
   useEffect(() => {
     captureAttribution();
+    isCalcGuestAccess();
     fetchSeoPages().then(setSeoPages);
   }, []);
   useEffect(() => {
@@ -63,9 +67,24 @@ export default function App() {
   const setActiveView = (view: PageView) => {
     navigate(pathForView(view));
   };
+  const routeArticle = route.articleSlug
+    ? FALLBACK_ARTICLES.find((item) => item.id === route.articleSlug)
+    : undefined;
   return (
     <div className="min-h-screen bg-white text-slate-900 font-sans antialiased flex flex-col selection:bg-[#b8cd33] selection:text-slate-950">
-      <SeoHead path={path} pages={seoPages} />
+      <SeoHead
+        path={path}
+        pages={seoPages}
+        fallback={
+          routeArticle
+            ? {
+                title: routeArticle.title,
+                description: routeArticle.excerpt,
+                ogImageUrl: routeArticle.image,
+              }
+            : undefined
+        }
+      />
       <Header
         activeView={activeView}
         setActiveView={setActiveView}
@@ -103,13 +122,19 @@ export default function App() {
           </>
         )}
         {activeView === "gamyba" && <ManufacturingSection />}
-        {DESIGN_SLUGS.includes(activeView) && (
-          <DesignPageView
-            slug={activeView}
+        {activeView === "moduliniai-statiniai" && (
+          <ModuliniaiView
             onOpenAnalysisModal={() => setAnalysisModalOpen(true)}
-            navigate={navigate}
           />
         )}
+        {DESIGN_SLUGS.includes(activeView) &&
+          activeView !== "moduliniai-statiniai" && (
+            <DesignPageView
+              slug={activeView}
+              onOpenAnalysisModal={() => setAnalysisModalOpen(true)}
+              navigate={navigate}
+            />
+          )}
         {!CORE_VIEWS.includes(activeView) &&
           !DESIGN_SLUGS.includes(activeView) && (
             <ProductPageView

@@ -40,16 +40,6 @@ function mediaUrl(file?: StrapiMedia | StrapiMedia[] | null) {
   return `${STRAPI_URL}${url}`;
 }
 
-function heroBackground(url?: string) {
-  if (
-    !url ||
-    url.includes("construction_steel_site") ||
-    url.includes("filigran_construction_site")
-  ) {
-    return FALLBACK_HERO_BLOCK.backgroundUrl;
-  }
-  return url;
-}
 function asAction(value?: string): HeroCardAction {
   if (value === "analysis" || value === "roi" || value === "view") return value;
   return "view";
@@ -121,9 +111,7 @@ export async function fetchHeroBlock(): Promise<HeroBlock> {
           : settings.primaryCtaLabel || FALLBACK_HERO_BLOCK.primaryCtaLabel,
       secondaryCtaLabel:
         settings.secondaryCtaLabel || FALLBACK_HERO_BLOCK.secondaryCtaLabel,
-      backgroundUrl: heroBackground(
-        settings.backgroundUrl || mediaUrl(settings.background)
-      ),
+      backgroundUrl: FALLBACK_HERO_BLOCK.backgroundUrl,
       cards,
     };
   } catch (error) {

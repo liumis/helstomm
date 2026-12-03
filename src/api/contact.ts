@@ -169,10 +169,14 @@ export async function submitContactForm(input: {
   name: string;
   email: string;
   file?: File | null;
+  newsConsent?: boolean;
+  website?: string;
 }): Promise<void> {
   const form = new FormData();
   form.append('name', input.name);
   form.append('email', input.email);
+  form.append('newsConsent', input.newsConsent ? 'true' : 'false');
+  form.append('website', input.website || '');
   if (input.file) {
     form.append('attachment', input.file);
   }
@@ -187,6 +191,8 @@ export async function submitAnalysisForm(input: {
   company?: string;
   details?: string;
   files?: File[];
+  newsConsent?: boolean;
+  website?: string;
 }): Promise<void> {
   const form = new FormData();
   form.append('name', input.name);
@@ -194,6 +200,8 @@ export async function submitAnalysisForm(input: {
   form.append('phone', input.phone || '');
   form.append('company', input.company || '');
   form.append('details', input.details || '');
+  form.append('newsConsent', input.newsConsent ? 'true' : 'false');
+  form.append('website', input.website || '');
   for (const file of input.files || []) {
     form.append('attachment', file);
   }
@@ -219,6 +227,7 @@ export async function submitTrainingForm(input: {
   daysCount?: string;
   question?: string;
   newsConsent?: boolean;
+  website?: string;
 }): Promise<void> {
   const form = new FormData();
   form.append('name', input.name);
@@ -238,6 +247,7 @@ export async function submitTrainingForm(input: {
   form.append('daysCount', input.daysCount || '');
   form.append('question', input.question || '');
   form.append('newsConsent', input.newsConsent ? 'true' : 'false');
+  form.append('website', input.website || '');
   appendTracking(form);
   await postForm('/api/training-form', form);
 }

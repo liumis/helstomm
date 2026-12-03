@@ -5,6 +5,7 @@ import { calculatorPathForCode } from "../../data/calculators";
 import { FALLBACK_DOKUMENTAI } from "../../data/pageChrome";
 import { LIBRARY_UPDATED_ON } from "../../data/libraryDocuments";
 import { postDocumentActivity } from "../../api/websiteEvents";
+import { NewsConsentField } from "../NewsConsentField";
 import {
   isHelstommRegistered,
   readHelstommReg,
@@ -157,6 +158,7 @@ const RegisterBox: React.FC<{
   const [phone, setPhone] = useState(stored.phone || "");
   const [email, setEmail] = useState(stored.email || "");
   const [privacy, setPrivacy] = useState(returning);
+  const [newsConsent, setNewsConsent] = useState(false);
   const [error, setError] = useState("");
 
   const submit = (event: React.FormEvent) => {
@@ -176,6 +178,10 @@ const RegisterBox: React.FC<{
       setError("Sutikite su privatumo politika.");
       return;
     }
+    const form = event.currentTarget as HTMLFormElement;
+    const website =
+      (form.elements.namedItem("website") as HTMLInputElement | null)?.value ||
+      "";
     saveHelstommReg({
       firstName,
       lastName,
@@ -183,6 +189,7 @@ const RegisterBox: React.FC<{
       role,
       phone: phone.trim(),
       email: email.trim(),
+      newsConsent,
     });
     if (doc) {
       void postDocumentActivity({
@@ -196,6 +203,8 @@ const RegisterBox: React.FC<{
         company: company.trim(),
         role,
         phone: phone.trim(),
+        newsConsent,
+        website,
       });
     }
     onDone();
@@ -268,6 +277,7 @@ const RegisterBox: React.FC<{
           *
         </span>
       </label>
+      <NewsConsentField checked={newsConsent} onChange={setNewsConsent} />
       {error ? <p className="reg-err">{error}</p> : null}
       <div className="rb">
         <button type="submit" className="btn pri">

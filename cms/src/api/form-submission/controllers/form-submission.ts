@@ -1,5 +1,6 @@
 import { factories } from '@strapi/strapi';
 import { attributionFromBody, getClientMeta } from '../../../utils/form-intake';
+import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
 
 function firstFile(files: unknown) {
@@ -12,12 +13,17 @@ export default factories.createCoreController(
   'api::form-submission.form-submission',
   ({ strapi }) => ({
     async submit(ctx) {
+      if (await rejectIfGuarded(ctx)) return;
       const body = (ctx.request.body || {}) as Record<string, unknown>;
       const name = String(body.name || '').trim();
-      const email = String(body.email || '').trim();
+      const email = normalizeEmail(body.email);
+      const newsConsent = asBool(body.newsConsent ?? body.consent ?? body.naujienos);
 
       if (!name || !email) {
         return ctx.badRequest('Vardas ir el. paštas yra privalomi.');
+      }
+      if (!isValidEmail(email)) {
+        return ctx.badRequest('El. paštas neteisingas.');
       }
 
       const settings = await strapi.documents('api::contact-setting.contact-setting').findFirst({
@@ -60,7 +66,7 @@ export default factories.createCoreController(
         name,
         email,
         pageUrl: String(body.pageUrl || '').trim().slice(0, 500),
-        consent: false,
+        consent: newsConsent,
         summary: attachmentName ? `Prisegtas failas: ${attachmentName}` : '',
         ...attributionFromBody(body),
       });

@@ -12,30 +12,48 @@ export const InzineriniaiStatiniaiView: React.FC<Props> = ({
   const engineeringHotspots = [
     {
       id: "eng1",
-      title: "Vandeniui nepralaidi sienos jungtis",
-      xPct: 25,
-      yPct: 30,
+      title: "Filigran rūsio sienos",
+      xPct: 42,
+      yPct: 40,
       description:
-        "Surenkamų sienų sujungimas su monolitinio užpildo branduoliu, garantuojantis 100% hidroizoliacinį sandarumą pagal W-4/W-8 standartus.",
-      techDetail: "Aukštas atsparumas gruntiniams vandenims",
+        "Gamykloje pagamintos dvigubos sienos rūsiui, kameroms ir požeminiams statiniams. Užtikrina lygų paviršių ir greitą montavimą be klojinių.",
+      techDetail: "Sienutės 50–70 mm | Betono klasė C30/37–C35/45",
     },
     {
       id: "eng2",
+      title: "Perdangos plokštė",
+      xPct: 52,
+      yPct: 22,
+      description:
+        "Surenkama-monolitinė perdanga sujungia požemines sienas į vientisą karkasą. Tinka rūsiams, kameroms ir rezervuarams.",
+      techDetail: "Projektuojamas storis pagal apkrovą",
+    },
+    {
+      id: "eng3",
       title: "Berlyno sienelės sulaikymo karkasas",
-      xPct: 65,
-      yPct: 40,
+      xPct: 68,
+      yPct: 44,
       description:
         "Aukšto atsparumo gruntų sulaikymo sienos, tinkamos atviroms iškasoms bei šalia esantiems pamatams apsaugoti.",
       techDetail: "Didelė laikomoji galia lenkimui ir šlyčiai",
     },
     {
-      id: "eng3",
-      title: "Surenkamas rezervuaro dugno ir sienų mazgas",
-      xPct: 50,
-      yPct: 75,
+      id: "eng4",
+      title: "Vandeniui nepralaidi sienos jungtis",
+      xPct: 38,
+      yPct: 54,
       description:
-        "Rezervuarams ir valymo įrenginiams skirti kompozitiniai mazgai be tradicinių sunkiųjų klojinių.",
-      techDetail: "Ilgaamžis betonas C35/45 XF2/XD3",
+        "Surenkamų sienų sujungimas su monolitinio užpildo branduoliu, garantuojantis hidroizoliacinį sandarumą pagal W-4/W-8 standartus.",
+      techDetail: "Aukštas atsparumas gruntiniams vandenims",
+    },
+    {
+      id: "eng5",
+      title: "Poliniai pamatai",
+      xPct: 48,
+      yPct: 82,
+      description:
+        "Poliai perima apkrovas į laikantįjį gruntą ir leidžia statyti požemines konstrukcijas esant silpnam gruntui.",
+      techDetail: "Polių skerspjūvis ir gylis pagal geologiją",
     },
   ];
 
@@ -60,9 +78,9 @@ export const InzineriniaiStatiniaiView: React.FC<Props> = ({
       {/* Interactive Diagram Component */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <InteractiveDiagram
-          title="INŽINERINIŲ STATINIŲ MAZGAI"
-          subtitle="Spustelėkite aktyvias nuorodas, kad pamatytumėte požeminių bei atraminių konstrukcijų jungtis"
-          imageUrl="/kitos_konstrukcijos.png"
+          title="INŽINERINIŲ STATINIŲ KONSTRUKCINIS MODELIS"
+          subtitle="Spustelėkite išnašas, kad pamatytumėte požeminių bei atraminių konstrukcijų jungtis"
+          imageUrl="/Berlyno.png"
           hotspots={engineeringHotspots}
         />
       </div>

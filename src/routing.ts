@@ -1,4 +1,9 @@
 import { useEffect, useState } from 'react';
+import {
+  CALC_GUEST_TOKEN,
+  prettyGuestLocation,
+  withCalcGuestParam,
+} from './lib/calcGuest';
 import type { PageView } from './types';
 
 export const CORE_VIEWS: PageView[] = [
@@ -35,6 +40,8 @@ const PATH_ALIASES: Record<string, PageView> = {
   '/gamyba': 'gamyba',
   '/privatumas': 'privatumas',
   '/akademija': 'mokymai',
+  '/moduliniai': 'moduliniai-statiniai',
+  '/moduliniai-statiniai': 'moduliniai-statiniai',
 };
 
 export type AppRoute = {
@@ -63,8 +70,17 @@ export function parseAppPath(pathname: string): AppRoute {
     return { view: 'tinklarastis', articleSlug: parts[1], path };
   }
 
-  if (parts[0] === 'skaiciuokles' && parts[1]) {
-    return { view: 'skaiciuokles', calculatorSlug: parts.slice(1).join('/'), path };
+  if (parts[0] === 'skaiciuokles') {
+    const rest =
+      parts[1] === CALC_GUEST_TOKEN ? parts.slice(2) : parts.slice(1);
+    if (rest.length) {
+      return {
+        view: 'skaiciuokles',
+        calculatorSlug: rest.join('/'),
+        path: `/skaiciuokles/${rest.join('/')}`,
+      };
+    }
+    return { view: 'skaiciuokles', path: '/skaiciuokles' };
   }
 
   if ((parts[0] === 'dokumentai' || parts[0] === 'dokumentai-ir-mazgai') && parts[1]) {
@@ -91,13 +107,18 @@ export function useAppRoute() {
   const [location, setLocation] = useState(() => locationKey());
 
   useEffect(() => {
+    const pretty = prettyGuestLocation();
+    if (pretty !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState({}, '', pretty);
+      setLocation(`${window.location.pathname}${window.location.search}`);
+    }
     const onPopState = () => setLocation(locationKey());
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigate = (to: string) => {
-    const url = new URL(to, window.location.origin);
+    const url = new URL(withCalcGuestParam(to), window.location.origin);
     const next = `${url.pathname}${url.search}`;
     if (next === locationKey()) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -108,6 +129,7 @@ export function useAppRoute() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const path = location.split('?')[0] || '/';
-  return { path, route: parseAppPath(path), navigate };
+  const rawPath = location.split('?')[0] || '/';
+  const route = parseAppPath(rawPath);
+  return { path: route.path, route, navigate };
 }

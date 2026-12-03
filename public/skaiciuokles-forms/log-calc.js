@@ -29,6 +29,49 @@
     return Boolean(stored.firstName && stored.lastName && stored.email && stored.company);
   }
 
+  function isGuestAccess() {
+    try {
+      var path = location.pathname || '';
+      var search = location.search || '';
+      try {
+        if (window.top && window.top.location) {
+          path = window.top.location.pathname || path;
+          search = window.top.location.search || search;
+        }
+      } catch (e) {}
+      var parts = path.split('/').filter(Boolean);
+      if (parts[0] === 'skaiciuokles' && parts[1] === 'vidinis') {
+        try {
+          sessionStorage.setItem('helstomm-calc-guest', '1');
+        } catch (e2) {}
+        return true;
+      }
+      var params = new URLSearchParams(search);
+      if (params.get('hgk') === 'vidinis') {
+        try {
+          sessionStorage.setItem('helstomm-calc-guest', '1');
+        } catch (e3) {}
+        return true;
+      }
+      return sessionStorage.getItem('helstomm-calc-guest') === '1';
+    } catch (e4) {
+      return false;
+    }
+  }
+
+  function guestUnlock() {
+    if (!isGuestAccess()) return;
+    var unlockFn = window.unlock;
+    if (typeof unlockFn === 'function') {
+      unlockFn('Vidaus peržiūra', 'Helstomm');
+      return;
+    }
+    var lock = $('#lockwrap');
+    var gate = $('#gate');
+    if (lock) lock.classList.remove('locked');
+    if (gate) gate.hidden = true;
+  }
+
   function linkPrivacy(label) {
     if (!label || label.querySelector('a')) return;
     if (label.innerHTML.indexOf('privatumo politika') === -1) return;
@@ -54,9 +97,18 @@
       if (privacy && privacy.parentNode) {
         var news = document.createElement('label');
         news.className = 'cb';
-        news.innerHTML = '<input type="checkbox" id="r-news"> Sutinku gauti Helstomm naujienas';
+        news.innerHTML =
+          '<input type="checkbox" id="r-news"> Sutinku gauti Helstomm naujienas ir techninius straipsnius el. paštu. <a class="priv" href="/privatumas" target="_top">Privatumo politika</a>';
         privacy.parentNode.insertBefore(news, privacy.nextSibling);
       }
+    }
+    if (!$('#r-hp')) {
+      var hp = document.createElement('div');
+      hp.setAttribute('aria-hidden', 'true');
+      hp.style.cssText = 'position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden';
+      hp.innerHTML =
+        '<label>Svetainė <input type="text" id="r-hp" name="website" tabindex="-1" autocomplete="off"></label>';
+      gate.appendChild(hp);
     }
     var ok = $('#r-ok');
     var btn = gate.querySelector('button[type="submit"]');
@@ -201,12 +253,45 @@
     return data;
   }
 
+  function audienceFromPath() {
+    var path = location.pathname || '';
+    try {
+      if (window.top && window.top.location) path = window.top.location.pathname || path;
+    } catch (e) {}
+    if (path.indexOf('vystytoj') >= 0) return 'vystytojams';
+    if (path.indexOf('statybin') >= 0) return 'statybininkams';
+    if (path.indexOf('projektuotoj') >= 0) return 'projektuotojams';
+    return '';
+  }
+
+  function cmsBase() {
+    var base = '';
+    try {
+      if (window.__HELSTOMM_API__) base = String(window.__HELSTOMM_API__);
+    } catch (e) {}
+    try {
+      if (!base && window.top && window.top.__HELSTOMM_API__) {
+        base = String(window.top.__HELSTOMM_API__);
+      }
+    } catch (e2) {}
+    return String(base || '').replace(/\/$/, '');
+  }
+
   function postPayload(payload) {
     var track = attribution();
-    return fetch('/api/calculator-form', {
+    return fetch(cmsBase() + '/api/calculator-form', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.assign({}, payload, track)),
+      body: JSON.stringify(
+        Object.assign(
+          {
+            audience: audienceFromPath(),
+            website: text('r-hp') || text('a-hp') || '',
+          },
+          payload,
+          track
+        )
+      ),
     });
   }
 
@@ -220,11 +305,13 @@
       projectName: text('r-pr') || stored.projectName || '',
       kontaktoId: stored.kontaktoId || '',
       newsConsent: Boolean(($('#r-news') && $('#r-news').checked) || stored.newsConsent),
+      website: text('r-hp') || text('a-hp'),
     };
   }
 
   var prevUnlock = window.unlock;
-  if (typeof prevUnlock === 'function' && location.hash !== '#atrakinta') {
+  var skipCrm = isGuestAccess() || location.hash === '#atrakinta';
+  if (typeof prevUnlock === 'function' && !skipCrm) {
     window.unlock = function (pr, co) {
       prevUnlock(pr, co);
       var contact = contactFromForm();
@@ -243,6 +330,7 @@
         company: contact.company,
         projectName: contact.projectName,
         newsConsent: contact.newsConsent,
+        website: contact.website,
         kontaktoId: contact.kontaktoId,
         summary: summaryFrom(results),
         inputs: collectInputs(),
@@ -293,6 +381,8 @@
       '<div class="fl full"><label for="a-q">Klausimas *</label><textarea id="a-q" required placeholder="Ką patikrinti, ką keisti, kokią jungtį rinktis…"></textarea></div>' +
       '</div>' +
       '<div class="ask-attach" id="ask-attach"></div>' +
+      '<label class="cb"><input type="checkbox" id="a-news"> Sutinku gauti Helstomm naujienas ir techninius straipsnius el. paštu. <a class="priv" href="/privatumas" target="_top">Privatumo politika</a></label>' +
+      '<div aria-hidden="true" style="position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden"><label>Svetainė <input type="text" id="a-hp" name="website" tabindex="-1" autocomplete="off"></label></div>' +
       '<div class="err" id="aerr" hidden>Užpildykite visus laukus.</div>' +
       '<div class="row"><span class="small">Duomenys ir skaičiavimas keliauja į Helstomm projektavimo skyrių.</span>' +
       '<button class="btn dark" type="submit" id="ask-send">Siųsti klausimą →</button></div>' +
@@ -382,7 +472,8 @@
       email: email,
       company: company,
       projectName: projectName,
-      newsConsent: Boolean(($('#r-news') && $('#r-news').checked) || readReg().newsConsent),
+      newsConsent: Boolean(($('#a-news') && $('#a-news').checked) || ($('#r-news') && $('#r-news').checked) || readReg().newsConsent),
+      website: text('a-hp') || text('r-hp'),
       kontaktoId: readReg().kontaktoId || '',
       question: question,
       summary: summaryFrom(results),
@@ -418,6 +509,7 @@
   var lastPdfAt = 0;
 
   function trackPdf() {
+    if (isGuestAccess()) return;
     var lock = $('#lockwrap');
     if (lock && lock.classList.contains('locked')) return;
     var contact = contactFromForm();
@@ -441,6 +533,7 @@
       company: contact.company,
       projectName: contact.projectName,
       newsConsent: contact.newsConsent,
+      website: contact.website,
       kontaktoId: contact.kontaktoId,
       summary: 'Parsisiųstas PDF',
       pageUrl: pageUrl(),
@@ -487,9 +580,13 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', prepareGate);
+    document.addEventListener('DOMContentLoaded', function () {
+      prepareGate();
+      guestUnlock();
+    });
   } else {
     prepareGate();
+    guestUnlock();
   }
 
   if (location.hash === '#klausti') {

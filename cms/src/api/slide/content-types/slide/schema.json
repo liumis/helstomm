@@ -45,6 +45,19 @@
     "imageUrl": {
       "type": "text"
     },
+    "imagePngUrl": {
+      "type": "text"
+    },
+    "alt": {
+      "type": "string"
+    },
+    "isNew": {
+      "type": "boolean",
+      "default": false
+    },
+    "parameters": {
+      "type": "json"
+    },
     "targetSlug": {
       "type": "string"
     },

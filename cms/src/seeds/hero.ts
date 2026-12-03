@@ -7,7 +7,7 @@ export const HERO_SETTING_SEED = {
     'Nuo sprendimo iki įgyvendinimo – 4 žingsniai, vienas partneris ir viena atsakomybė už visas konstrukcijas.',
   primaryCtaLabel: 'Gauti projektų analizę',
   secondaryCtaLabel: 'Palyginti kainą',
-  backgroundUrl: '/filigran_schema.jpg',
+  backgroundUrl: '/hero_bim_model.jpg',
 };
 
 export const HERO_CARD_SEEDS = [

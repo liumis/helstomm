@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { findSeoPage } from '../api/seo';
+import { isCalcGuestAccess } from '../lib/calcGuest';
 import type { SeoPage } from '../types';
 
 type Props = {
@@ -42,7 +43,8 @@ export function SeoHead({ path, pages, fallback }: Props) {
 
     document.title = seo.title;
     upsertMeta('name', 'description', seo.description);
-    upsertMeta('name', 'robots', seo.indexable ? 'index, follow' : 'noindex, nofollow');
+    const indexable = seo.indexable && !isCalcGuestAccess();
+    upsertMeta('name', 'robots', indexable ? 'index, follow' : 'noindex, nofollow');
     upsertMeta('property', 'og:title', seo.ogTitle || seo.title);
     upsertMeta('property', 'og:description', seo.ogDescription || seo.description);
     upsertMeta('property', 'og:url', canonical);

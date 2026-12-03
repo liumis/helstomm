@@ -18,6 +18,9 @@
   </head>
   <body class="font-sans antialiased">
     <div id="root"></div>
+    <script>
+      window.__HELSTOMM_API__ = "%VITE_STRAPI_URL%".replace(/\/$/, "");
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

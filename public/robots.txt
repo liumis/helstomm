@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /skaiciuokles-forms/
+Disallow: /skaiciuokles/vidinis
+Disallow: /*?*hgk=

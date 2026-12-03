@@ -1,6 +1,6 @@
 import type { LibraryDocument } from '../types';
 
-export const LIBRARY_UPDATED_ON = '2026-11-02';
+export const LIBRARY_UPDATED_ON = '2026-11-28';
 
 export const FALLBACK_DOCUMENTS: LibraryDocument[] = [
   {
@@ -13,15 +13,15 @@ export const FALLBACK_DOCUMENTS: LibraryDocument[] = [
     acronym: 'HELSTOMM-PV',
     description:
       'Dvigubos sienos ir HalfSlab perdangos – projektavimas pagal Eurokodą 2: medžiagos, konstravimas, skaičiavimai, atsparumas ugniai, mazgai.',
-    version: '1.0',
-    publishedOn: '2026-10-31',
+    version: '1.1',
+    publishedOn: '2026-11-28',
     pages: 184,
     image: '/dokumentai/projektavimo-vadovas.jpg',
     portraitImage: '/dokumentai/projektavimo-vadovas-p.jpg',
-    fileSize: '22,6 MB',
+    fileSize: '21,9 MB',
     dwgUrl: '',
     svgUrl: '',
-    pdfUrl: '/downloads/HELSTOMM_Projektavimo_vadovas_v1.0.pdf',
+    pdfUrl: '/downloads/HELSTOMM_Projektavimo_vadovas_v1.1.pdf',
     tags: ['Sienos', 'Perdangos', 'Skaičiavimai', 'Atsparumas ugniai'],
     relatedCodes: ['P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12', 'P13', 'P14'],
     featured: true,
@@ -72,15 +72,15 @@ export const FALLBACK_DOCUMENTS: LibraryDocument[] = [
     acronym: 'HG-CW-INST-001',
     description:
       'Dvigubos ir THERMAL sienos – pristatymas, kėlimas, montavimas, išramstymas, betonavimas ir siūlių sandarinimas.',
-    version: '2.5',
-    publishedOn: '2026-11-02',
+    version: '2.7',
+    publishedOn: '2026-11-28',
     pages: 23,
     image: '/dokumentai/hg-cw-inst-001.jpg',
     portraitImage: '',
-    fileSize: '3,0 MB',
+    fileSize: '3,2 MB',
     dwgUrl: '',
     svgUrl: '',
-    pdfUrl: '/downloads/HG-CW-INST-001_Kompozitiniu_sienu_montavimo_vadovas_v2.5.pdf',
+    pdfUrl: '/downloads/HG-CW-INST-001_Kompozitiniu_sienu_montavimo_vadovas_v2.7.pdf',
     tags: ['Sienos', 'Montavimas', 'Betonavimas'],
     relatedCodes: ['S4', 'P3'],
     featured: false,

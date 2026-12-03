@@ -1,6 +1,6 @@
 import { factories } from '@strapi/strapi';
 import { attributionFromBody, getClientMeta } from '../../../utils/form-intake';
-import { rejectIfGuarded } from '../../../utils/form-guard';
+import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -26,7 +26,7 @@ export default factories.createCoreController(
         actionRaw === 'download' ? 'download' : actionRaw === 'view' ? 'view' : 'register';
       const firstName = asText(body.firstName, 80);
       const lastName = asText(body.lastName, 80);
-      const email = asText(body.email, 180);
+      const email = normalizeEmail(body.email);
       const company = asText(body.company, 160);
       const name =
         asText(body.name, 200) || [firstName, lastName].filter(Boolean).join(' ').trim();
@@ -37,10 +37,12 @@ export default factories.createCoreController(
       const phone = asText(body.phone, 40);
       const pageUrl = asText(body.pageUrl, 500);
 
+      const newsConsent = asBool(body.newsConsent ?? body.consent ?? body.naujienos);
+
       if (!name || !email) {
         return ctx.badRequest('Vardas ir el. paštas yra privalomi.');
       }
-      if (!/\S+@\S+\.\S+/.test(email)) {
+      if (!isValidEmail(email)) {
         return ctx.badRequest('El. paštas neteisingas.');
       }
 
@@ -82,7 +84,7 @@ export default factories.createCoreController(
         phone,
         pageUrl,
         personId: asText(body.kontaktoId || body.personId, 80),
-        consent: false,
+        consent: newsConsent,
         ...attribution,
       });
 

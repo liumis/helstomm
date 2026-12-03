@@ -110,7 +110,7 @@
     },
     "cardIconKey": {
       "type": "enumeration",
-      "enum": ["pastatai", "inzineriniai", "tvarus"],
+      "enum": ["pastatai", "inzineriniai", "tvarus", "moduliniai"],
       "default": "pastatai"
     },
     "sortOrder": {

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X, Check, Send, Paperclip } from "lucide-react";
 import { submitAnalysisForm } from "../../api/contact";
+import { NewsConsentField } from "../NewsConsentField";
 
 interface Props {
   isOpen: boolean;
@@ -18,6 +19,7 @@ export const ProjectAnalysisModal: React.FC<Props> = ({ isOpen, onClose }) => {
     phone: "",
     company: "",
     details: "",
+    newsConsent: false,
   });
 
   if (!isOpen) return null;
@@ -31,9 +33,15 @@ export const ProjectAnalysisModal: React.FC<Props> = ({ isOpen, onClose }) => {
     setSubmitError("");
     setSubmitting(true);
     try {
+      const form = e.currentTarget as HTMLFormElement;
+      const website =
+        (form.elements.namedItem("website") as HTMLInputElement | null)
+          ?.value || "";
       await submitAnalysisForm({
         ...formData,
         files,
+        newsConsent: formData.newsConsent,
+        website,
       });
       setSubmitted(true);
     } catch {
@@ -102,6 +110,7 @@ export const ProjectAnalysisModal: React.FC<Props> = ({ isOpen, onClose }) => {
                   phone: "",
                   company: "",
                   details: "",
+                  newsConsent: false,
                 });
                 onClose();
               }}
@@ -219,6 +228,12 @@ export const ProjectAnalysisModal: React.FC<Props> = ({ isOpen, onClose }) => {
               </div>
             </div>
 
+            <NewsConsentField
+              checked={formData.newsConsent}
+              onChange={(checked) =>
+                setFormData({ ...formData, newsConsent: checked })
+              }
+            />
             {submitError && (
               <p className="text-xs font-semibold text-red-600">
                 {submitError}

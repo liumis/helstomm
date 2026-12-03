@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { fetchMokymaiBlock } from "../../api/mokymai";
 import { fetchAcademyGroups, submitTrainingForm } from "../../api/contact";
+import { NewsConsentField } from "../NewsConsentField";
 import { FALLBACK_MOKYMAI } from "../../data/mokymai";
 import { isOpenableFile } from "../../lib/files";
 import type { MokymaiBlock } from "../../types";
@@ -91,10 +92,15 @@ export const TrainingRegisterModal: React.FC<Props> = ({ isOpen, onClose }) => {
     setSubmitError("");
     setSubmitting(true);
     try {
+      const form = e.currentTarget as HTMLFormElement;
+      const website =
+        (form.elements.namedItem("website") as HTMLInputElement | null)
+          ?.value || "";
       await submitTrainingForm({
         ...formData,
         name: [formData.firstName, formData.lastName].filter(Boolean).join(" ") || formData.name,
         program,
+        website,
       });
       setSubmitted(true);
     } catch {
@@ -426,17 +432,12 @@ export const TrainingRegisterModal: React.FC<Props> = ({ isOpen, onClose }) => {
                 />
               </div>
 
-              <label className="flex items-start gap-2 text-xs text-slate-600">
-                <input
-                  type="checkbox"
-                  checked={formData.newsConsent}
-                  onChange={(e) =>
-                    setFormData({ ...formData, newsConsent: e.target.checked })
-                  }
-                  className="mt-0.5"
-                />
-                Sutinku gauti Helstomm naujienas
-              </label>
+              <NewsConsentField
+                checked={formData.newsConsent}
+                onChange={(checked) =>
+                  setFormData({ ...formData, newsConsent: checked })
+                }
+              />
 
               {submitError && (
                 <p className="text-xs font-semibold text-red-600">

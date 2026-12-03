@@ -6,16 +6,12 @@ import {
   notifyEmailsFor,
   sendFormNotification,
 } from '../../../utils/form-intake';
-import { rejectIfGuarded } from '../../../utils/form-guard';
+import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
 import { listAcademyGroups, programCodeFromTopic } from '../../../utils/notion-crm';
 
 function asText(value: unknown) {
   return String(value || '').trim();
-}
-
-function asBool(value: unknown) {
-  return value === true || value === 'true' || value === '1' || value === 'on';
 }
 
 export default factories.createCoreController(
@@ -38,7 +34,7 @@ export default factories.createCoreController(
       const firstName = asText(body.firstName);
       const lastName = asText(body.lastName);
       const name = asText(body.name) || [firstName, lastName].filter(Boolean).join(' ').trim();
-      const email = asText(body.email);
+      const email = normalizeEmail(body.email);
       const phone = asText(body.phone);
       const company = asText(body.company);
       const participantsCount = asText(body.participantsCount);
@@ -55,6 +51,9 @@ export default factories.createCoreController(
 
       if (!name || !email || !phone) {
         return ctx.badRequest('Vardas, el. paštas ir telefonas yra privalomi.');
+      }
+      if (!isValidEmail(email)) {
+        return ctx.badRequest('El. paštas neteisingas.');
       }
 
       const meta = getClientMeta(ctx);
