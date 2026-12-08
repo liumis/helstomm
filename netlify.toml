@@ -4,6 +4,12 @@
 
 # Keep in sync with VITE_STRAPI_URL / public/_redirects.
 [[redirects]]
+  from = "https://www.helstomm.lt/*"
+  to = "https://helstomm.lt/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/api/*"
   to = "https://cms.helstomm.lt/api/:splat"
   status = 200
