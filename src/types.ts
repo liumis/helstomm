@@ -101,6 +101,7 @@ export interface DesignCategoryItem {
   diagramTitle: string;
   diagramSubtitle: string;
   diagramImageUrl: string;
+  diagramLabeled?: boolean;
   assemblyTitle: string;
   assemblyCaption: string;
   assemblyBackgroundUrl: string;
@@ -368,6 +369,8 @@ export interface HeroBlock {
   primaryCtaLabel: string;
   secondaryCtaLabel: string;
   backgroundUrl: string;
+  modelImageUrl: string;
+  modelTargetSlug: string;
   cards: HeroCard[];
 }
 export interface HeaderSettings {

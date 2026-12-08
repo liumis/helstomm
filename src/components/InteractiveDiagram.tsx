@@ -16,6 +16,7 @@ interface Props {
   subtitle: string;
   imageUrl: string;
   hotspots: Hotspot[];
+  labeledImage?: boolean;
   navigate?: (to: string) => void;
 }
 function productPathForHotspot(hs: Hotspot) {
@@ -25,14 +26,24 @@ function productPathForHotspot(hs: Hotspot) {
       : `/${hs.productSlug}`;
   }
   const title = hs.title.toLowerCase();
-  if (title.includes("perdang")) return "/perdangos";
+  if (
+    title.includes("perdang") ||
+    title.includes("halfslab") ||
+    title.includes("half slab")
+  )
+    return "/perdangos";
   if (title.includes("balkon") || title.includes("termoizoliacin"))
     return "/balkonai";
   if (title.includes("thermal")) return "/thermal-siena";
   if (
     title.includes("berlyn") ||
     title.includes("rezervuar") ||
-    title.includes("vandeni")
+    title.includes("vandeni") ||
+    title.includes("pralaid") ||
+    title.includes("atramin") ||
+    title.includes("sparnin") ||
+    title.includes("pamat") ||
+    title.includes("tunel")
   )
     return "/inzineriniai";
   return "/dviguba-siena";
@@ -42,6 +53,7 @@ export const InteractiveDiagram: React.FC<Props> = ({
   subtitle,
   imageUrl,
   hotspots,
+  labeledImage = false,
   navigate,
 }) => {
   const [activeHotspot, setActiveHotspot] = useState<Hotspot>(
@@ -61,14 +73,16 @@ export const InteractiveDiagram: React.FC<Props> = ({
       {/* Main Diagram Canvas with Hotspots */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         {/* Visual Canvas */}
-        <div className="lg:col-span-8 bg-white rounded-sm p-4 md:p-6 border border-slate-200 relative overflow-hidden group min-h-[360px] flex items-center justify-center">
+        <div
+          className={`lg:col-span-8 bg-white rounded-sm border border-slate-200 relative overflow-hidden group min-h-[360px] flex items-center justify-center ${labeledImage ? "p-2 md:p-3" : "p-4 md:p-6"}`}
+        >
           <img
             src={imageUrl}
             alt={title}
-            className="max-h-[420px] w-auto object-contain mx-auto filter brightness-105 contrast-105"
+            className={`w-auto object-contain mx-auto ${labeledImage ? "max-h-[520px] lg:max-h-[560px]" : "max-h-[420px] filter brightness-105 contrast-105"}`}
           />
-          {/* Render Hotspots matching mockup"Aktyvi nuoroda" */}
-          {hotspots.map((hs) => {
+          {!labeledImage &&
+            hotspots.map((hs) => {
             const isSelected = activeHotspot?.id === hs.id;
             return (
               <div
@@ -100,6 +114,23 @@ export const InteractiveDiagram: React.FC<Props> = ({
           <div className="flex items-center space-x-2 text-[#b8cd33] font-medium text-xs uppercase tracking-wider">
             <Info className="w-4 h-4" /> <span>Konstrukcinis mazgas</span>
           </div>
+          {labeledImage && hotspots.length > 0 && (
+            <div className="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-1">
+              {hotspots.map((hs) => {
+                const isSelected = activeHotspot?.id === hs.id;
+                return (
+                  <button
+                    key={hs.id}
+                    type="button"
+                    onClick={() => setActiveHotspot(hs)}
+                    className={`text-left px-2.5 py-1.5 rounded-sm text-[11px] font-medium leading-snug transition-colors ${isSelected ? "bg-[#b8cd33] text-slate-950" : "bg-slate-900/80 text-slate-200 border border-slate-700 hover:border-[#b8cd33]"}`}
+                  >
+                    {hs.title}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {activeHotspot && (
             <div className="space-y-3 animate-in fade-in duration-200">
               <h4 className="text-xl font-bold text-white">

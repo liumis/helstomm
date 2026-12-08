@@ -1,61 +1,19 @@
 import React from "react";
 import { InteractiveDiagram } from "../InteractiveDiagram";
 import { Play, Shield, CheckCircle2 } from "lucide-react";
+import { FALLBACK_DESIGN_CATEGORIES } from "../../data/designCategories";
 
 interface Props {
   onOpenAnalysisModal: () => void;
 }
 
+const ENGINEERING = FALLBACK_DESIGN_CATEGORIES.find(
+  (item) => item.slug === "inzineriniai",
+)!;
+
 export const InzineriniaiStatiniaiView: React.FC<Props> = ({
   onOpenAnalysisModal,
 }) => {
-  const engineeringHotspots = [
-    {
-      id: "eng1",
-      title: "Filigran rūsio sienos",
-      xPct: 42,
-      yPct: 40,
-      description:
-        "Gamykloje pagamintos dvigubos sienos rūsiui, kameroms ir požeminiams statiniams. Užtikrina lygų paviršių ir greitą montavimą be klojinių.",
-      techDetail: "Sienutės 50–70 mm | Betono klasė C30/37–C35/45",
-    },
-    {
-      id: "eng2",
-      title: "Perdangos plokštė",
-      xPct: 52,
-      yPct: 22,
-      description:
-        "Surenkama-monolitinė perdanga sujungia požemines sienas į vientisą karkasą. Tinka rūsiams, kameroms ir rezervuarams.",
-      techDetail: "Projektuojamas storis pagal apkrovą",
-    },
-    {
-      id: "eng3",
-      title: "Berlyno sienelės sulaikymo karkasas",
-      xPct: 68,
-      yPct: 44,
-      description:
-        "Aukšto atsparumo gruntų sulaikymo sienos, tinkamos atviroms iškasoms bei šalia esantiems pamatams apsaugoti.",
-      techDetail: "Didelė laikomoji galia lenkimui ir šlyčiai",
-    },
-    {
-      id: "eng4",
-      title: "Vandeniui nepralaidi sienos jungtis",
-      xPct: 38,
-      yPct: 54,
-      description:
-        "Surenkamų sienų sujungimas su monolitinio užpildo branduoliu, garantuojantis hidroizoliacinį sandarumą pagal W-4/W-8 standartus.",
-      techDetail: "Aukštas atsparumas gruntiniams vandenims",
-    },
-    {
-      id: "eng5",
-      title: "Poliniai pamatai",
-      xPct: 48,
-      yPct: 82,
-      description:
-        "Poliai perima apkrovas į laikantįjį gruntą ir leidžia statyti požemines konstrukcijas esant silpnam gruntui.",
-      techDetail: "Polių skerspjūvis ir gylis pagal geologiją",
-    },
-  ];
 
   return (
     <div className="py-12 bg-white space-y-20">
@@ -78,10 +36,11 @@ export const InzineriniaiStatiniaiView: React.FC<Props> = ({
       {/* Interactive Diagram Component */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <InteractiveDiagram
-          title="INŽINERINIŲ STATINIŲ KONSTRUKCINIS MODELIS"
-          subtitle="Spustelėkite išnašas, kad pamatytumėte požeminių bei atraminių konstrukcijų jungtis"
-          imageUrl="/Berlyno.png"
-          hotspots={engineeringHotspots}
+          title={ENGINEERING.diagramTitle}
+          subtitle={ENGINEERING.diagramSubtitle}
+          imageUrl={ENGINEERING.diagramImageUrl}
+          hotspots={ENGINEERING.hotspots}
+          labeledImage={ENGINEERING.diagramLabeled}
         />
       </div>
 

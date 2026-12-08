@@ -112,6 +112,8 @@ export async function fetchHeroBlock(): Promise<HeroBlock> {
       secondaryCtaLabel:
         settings.secondaryCtaLabel || FALLBACK_HERO_BLOCK.secondaryCtaLabel,
       backgroundUrl: FALLBACK_HERO_BLOCK.backgroundUrl,
+      modelImageUrl: FALLBACK_HERO_BLOCK.modelImageUrl,
+      modelTargetSlug: FALLBACK_HERO_BLOCK.modelTargetSlug,
       cards,
     };
   } catch (error) {
