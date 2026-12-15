@@ -67,6 +67,7 @@ export const DesignPageView: React.FC<Props> = ({
           imageUrl={item.diagramImageUrl}
           hotspots={item.hotspots}
           labeledImage={item.diagramLabeled}
+          zoomImage={item.diagramZoom}
           navigate={navigate}
         />
       </div>

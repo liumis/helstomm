@@ -94,6 +94,7 @@ function mapCategory(row: StrapiDesignCategory): DesignCategoryItem | null {
       row.diagramImageUrl ||
       "/80456-16320159.webp",
     diagramLabeled: Boolean(fallback?.diagramLabeled),
+    diagramZoom: Boolean(fallback?.diagramZoom),
     assemblyTitle: row.assemblyTitle || "",
     assemblyCaption: row.assemblyCaption || "",
     assemblyBackgroundUrl: row.assemblyBackgroundUrl || "",

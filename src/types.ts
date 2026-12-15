@@ -102,6 +102,7 @@ export interface DesignCategoryItem {
   diagramSubtitle: string;
   diagramImageUrl: string;
   diagramLabeled?: boolean;
+  diagramZoom?: boolean;
   assemblyTitle: string;
   assemblyCaption: string;
   assemblyBackgroundUrl: string;

@@ -3,7 +3,7 @@ import type { HeroBlock, HeroCard, HeroCardAction, HeroIconKey } from '../types'
 
 export const FALLBACK_HERO_BLOCK: HeroBlock = {
   ...HERO_SETTING_SEED,
-  backgroundUrl: '/hero_bim_model.jpg',
+  backgroundUrl: '/hero_filigran_panels.png',
   modelImageUrl: '/hero_bim_model.jpg',
   modelTargetSlug: 'pastatai',
   cards: HERO_CARD_SEEDS.filter((item) => item.enabled).map((item) => ({

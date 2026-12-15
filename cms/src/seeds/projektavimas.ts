@@ -20,6 +20,7 @@ export type DesignCategorySeed = {
   diagramSubtitle: string;
   diagramImageUrl: string;
   diagramLabeled?: boolean;
+  diagramZoom?: boolean;
   assemblyTitle: string;
   assemblyCaption: string;
   assemblyBackgroundUrl: string;
@@ -76,14 +77,117 @@ const BUILDING_HOTSPOTS: DesignHotspotSeed[] = [
   },
 ];
 
+/** Hotspots for the zoomed unlabeled building cutaway on /pastatai */
+const PASTATAI_HOTSPOTS: DesignHotspotSeed[] = [
+  {
+    title: 'Klinkerio plytelės',
+    description:
+      'Gamyklinis Filigran sienų apdailos variantas su klinkerio plytelėmis – gatavas fasadas be papildomo tinkavimo.',
+    techDetail: 'Klinkerio apdaila ant Filigran dvigubos sienos',
+    xPct: 18,
+    yPct: 22,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Grafinis betonas',
+    description:
+      'Filigran sienos su grafiniu betono paviršiumi – architektūrinė tekstūra jau gamykloje.',
+    techDetail: 'Grafinis betonas | Filigran fasado plokštė',
+    xPct: 16,
+    yPct: 38,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Gelžbetoniniai balkonai',
+    description:
+      'Surenkami gelžbetoniniai balkonai su termoizoliacine jungtimi – be šalčio tiltelių.',
+    techDetail: 'Balkonai su Isokorb tipo jungtimi',
+    xPct: 14,
+    yPct: 48,
+    productSlug: 'balkonai',
+  },
+  {
+    title: 'Filigran dviguba siena: šerdis ir girderiai',
+    description:
+      'Dviguba siena iki monolitinio užpildo: matosi sienutės, šerdis ir erdviniai girderiai.',
+    techDetail: 'Sienutės 50–70 mm | Betono klasė C30/37',
+    xPct: 22,
+    yPct: 78,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Sienos pjūvis: apvalkalas · šerdis · šiltinimas',
+    description:
+      'Šiluminė Filigran siena su apvalkalu, monolitinė šerdimi ir integruotu šiltinimu.',
+    techDetail: 'THERMAL siena | A++ energetinė klasė',
+    xPct: 42,
+    yPct: 18,
+    productSlug: 'thermal-siena',
+  },
+  {
+    title: 'HalfSlab™ perdanga su girderiais',
+    description:
+      'Surenkama-monolitinė HalfSlab™ perdanga su gamykliniais girderiais ir jungiamąja armatūra.',
+    techDetail: 'HalfSlab™ | Storis pagal apkrovą',
+    xPct: 48,
+    yPct: 36,
+    productSlug: 'perdangos',
+  },
+  {
+    title: 'Jungiamoji armatūra kitam aukštui',
+    description:
+      'Iš sienų išleistos jungiamojo armatūros strypai sekančio aukšto sienoms ir perdangai.',
+    techDetail: 'Jungiamoji armatūra pagal projekto mazgą',
+    xPct: 52,
+    yPct: 28,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Su matrica (tekstūra)',
+    description:
+      'Filigran sienų paviršius su matrica – architektūrinė tekstūra be papildomo apdailos sluoksnio.',
+    techDetail: 'Matricinė tekstūra ant Filigran sienos',
+    xPct: 38,
+    yPct: 42,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Akmens plokštė',
+    description:
+      'Filigran siena su akmens plokščių apdaila – gamyklinis fasado sprendimas.',
+    techDetail: 'Akmens apdaila ant Filigran sienos',
+    xPct: 40,
+    yPct: 55,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Betoninis paviršius',
+    description:
+      'Lygus gamyklinis betono paviršius – paruoštas dažymui ar paliekamas kaip architektūrinis betonas.',
+    techDetail: 'Gamyklinis betono paviršius be tinkavimo',
+    xPct: 36,
+    yPct: 68,
+    productSlug: 'dviguba-siena',
+  },
+  {
+    title: 'Stilobato perdanga: girderiai ir armatūra',
+    description:
+      'Stilobato / podiumo perdanga su HalfSlab™ girderiais ir armatūra prieš monolitinį užpildą.',
+    techDetail: 'HalfSlab™ stilobato perdanga',
+    xPct: 72,
+    yPct: 58,
+    productSlug: 'perdangos',
+  },
+];
+
 const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
   {
     title: 'Monolitinis betonas ant HalfSlab™',
     description:
       'Objekte užpilamas betonas sujungia HalfSlab™ plokštę su tunelio sienomis į vientisą monolitinę perdangą be atskirų klojinių.',
     techDetail: 'Monolitinis užpildas ant gamyklinės HalfSlab™ plokštės',
-    xPct: 38,
-    yPct: 34,
+    xPct: 30,
+    yPct: 21,
     productSlug: 'perdangos',
   },
   {
@@ -91,8 +195,8 @@ const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
     description:
       'Pamatų plokštė su išleistomis jungiamojo armatūros strypais, prie kurių jungiamos Filigran dvigubos sienos ir perdanga.',
     techDetail: 'Jungiamoji armatūra pagal projekto mazgą',
-    xPct: 22,
-    yPct: 46,
+    xPct: 16,
+    yPct: 42,
     productSlug: 'dviguba-siena',
   },
   {
@@ -100,8 +204,8 @@ const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
     description:
       'Gamykloje pagamintos dvigubos sienos tunelio vamzdžiui. Montuojamos kaip klojinys ir po betonavimo tampa monolitinės konstrukcijos dalimi.',
     techDetail: 'Sienutės 50–70 mm | Betono klasė C30/37–C35/45',
-    xPct: 28,
-    yPct: 52,
+    xPct: 29,
+    yPct: 50,
     productSlug: 'dviguba-siena',
   },
   {
@@ -109,8 +213,8 @@ const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
     description:
       'Surenkama-monolitinė perdanga su gamykliniais girderiais. Sutrumpina tunelio perdangos įrengimą ir sumažina klojinių kiekį.',
     techDetail: 'HalfSlab™ su girderiais | Storis pagal apkrovą',
-    xPct: 32,
-    yPct: 58,
+    xPct: 44,
+    yPct: 29,
     productSlug: 'perdangos',
   },
   {
@@ -118,8 +222,8 @@ const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
     description:
       'Sparninė siena formuoja tunelio įvažiavimą, sulaiko gruntą šonuose ir sujungia pravažiavimą su atraminių sienų sistema.',
     techDetail: 'Gelžbetoninė sparninė siena pagal tunelio geometriją',
-    xPct: 24,
-    yPct: 72,
+    xPct: 20,
+    yPct: 76,
     productSlug: 'dviguba-siena',
   },
   {
@@ -127,8 +231,8 @@ const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
     description:
       'Požeminis pravažiavimas iš Filigran sienų ir HalfSlab™ perdangos – greitai montuojamas karkasas be tradicinių klojinių.',
     techDetail: 'Surenkama-monolitinė tunelio dėžė',
-    xPct: 42,
-    yPct: 74,
+    xPct: 36,
+    yPct: 70,
     productSlug: 'dviguba-siena',
   },
   {
@@ -136,17 +240,17 @@ const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
     description:
       'Filigran dviguba siena iki monolitinio užpildo: matosi erdvinis karkasas ir girderiai, kurie laiko sienutes montavimo metu.',
     techDetail: 'Erdvinis karkasas ir girderiai prieš betonavimą',
-    xPct: 52,
-    yPct: 28,
+    xPct: 73,
+    yPct: 15,
     productSlug: 'dviguba-siena',
   },
   {
-    title: 'Pralaida iš gelžbetoninių sekcijų',
+    title: 'Pralaida iš gelžbetoninių elementų',
     description:
-      'Surenkamos gelžbetoninės pralaidos sekcijos vandens pratekėjimui po keliu ar šalia tunelio. Montuojamos greitai, kaip atskiras inžinerinis mazgas.',
-    techDetail: 'Surenkamos GB sekcijos pagal pralaidos skerspjūvį',
-    xPct: 78,
-    yPct: 38,
+      'Mažo skerspjūvio pralaida iš Filigran dvigubų sienų – greitai montuojama, po betonavimo tampa monolitinė.',
+    techDetail: 'Filigran sienos pralaidos vamzdžiui',
+    xPct: 62,
+    yPct: 56,
     productSlug: 'dviguba-siena',
   },
   {
@@ -154,8 +258,8 @@ const ENGINEERING_HOTSPOTS: DesignHotspotSeed[] = [
     description:
       'Gruntą sulaikanti atraminė siena su kontraforsais. Tinka iškasoms, rampos šlaitams ir tunelio prieigoms.',
     techDetail: 'Kontraforsai padidina atsparumą grunto slėgiui',
-    xPct: 62,
-    yPct: 48,
+    xPct: 79,
+    yPct: 38,
     productSlug: 'dviguba-siena',
   },
 ];
@@ -172,8 +276,11 @@ export const DESIGN_CATEGORY_SEEDS: DesignCategorySeed[] = [
     pageIntro:
       'Viena sistema. Pilnai suderinti „Filigran“ sienų ir perdangų sprendimai visam pastato karkasui nuo pamatų iki stogo, garantuojantys greitą montavimą bei neribotą pritaikymo laisvę.',
     diagramTitle: 'PASTATO KONSTRUKCINIS MODELIS',
-    diagramSubtitle: 'Spustelėkite aktyvias nuorodas, kad pamatytumėte Filigran sienų ir perdangų jungtis',
-    diagramImageUrl: '/80456-16320159.webp',
+    diagramSubtitle:
+      'Spustelėkite aktyvias nuorodas – jos atidaro Filigran sienų, perdangų ir balkonų gaminius',
+    diagramImageUrl: '/pastatai-konstrukcinis-modelis.jpg',
+    diagramLabeled: false,
+    diagramZoom: true,
     assemblyTitle: 'GREITAS KONSTRUKCIJŲ SURINKIMAS',
     assemblyCaption:
       'Animacinis 3D karkaso montavimo gidas: nuo pirmojo aukšto dvigubų sienų iki stogo Filigran perdangų užpylimo.',
@@ -192,7 +299,7 @@ export const DESIGN_CATEGORY_SEEDS: DesignCategorySeed[] = [
     cardCtaLabel: 'Sužinoti daugiau',
     cardIconKey: 'pastatai',
     sortOrder: 1,
-    hotspots: BUILDING_HOTSPOTS,
+    hotspots: PASTATAI_HOTSPOTS,
   },
   {
     slug: 'inzineriniai',
@@ -206,9 +313,10 @@ export const DESIGN_CATEGORY_SEEDS: DesignCategorySeed[] = [
       '„Filigran“ kompozitinės konstrukcijos – pažangus sprendimas inžineriniams statiniams, sujungiantis monolito vientisumą ir gamyklinį tikslumą, garantuojantys ypatingą tvirtumą ir trumpiausią montavimo laiką.',
     diagramTitle: 'INŽINERINIŲ STATINIŲ KONSTRUKCINIS MODELIS',
     diagramSubtitle:
-      'Tunelis, atraminės sienos ir pralaida. Pasirinkite mazgą dešinėje, kad pamatytumėte Filigran ir HalfSlab™ jungtis',
-    diagramImageUrl: '/inzineriniai-konstrukcinis-modelis.jpg',
-    diagramLabeled: true,
+      'Spustelėkite aktyvias nuorodas – jos atidaro Filigran sienų ir HalfSlab™ gaminius',
+    diagramImageUrl: '/inzineriniai-tunelis.jpg',
+    diagramLabeled: false,
+    diagramZoom: true,
     assemblyTitle: 'LENGVAS SURINKIMAS KIEKVIENAM MONTUOTOJUI',
     assemblyCaption: 'Inžinerinių atraminių sienelių ir požeminių statinių Filigran karkaso montavimo instrukcija.',
     assemblyBackgroundUrl: 'https://images.unsplash.com/photo-1541888946425-d0fbb186a5b7?auto=format&fit=crop&q=80&w=1200',

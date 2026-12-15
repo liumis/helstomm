@@ -41,6 +41,7 @@ export const InzineriniaiStatiniaiView: React.FC<Props> = ({
           imageUrl={ENGINEERING.diagramImageUrl}
           hotspots={ENGINEERING.hotspots}
           labeledImage={ENGINEERING.diagramLabeled}
+          zoomImage={ENGINEERING.diagramZoom}
         />
       </div>
 

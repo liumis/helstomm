@@ -15,6 +15,7 @@ export const FALLBACK_DESIGN_CATEGORIES: DesignCategoryItem[] =
     diagramSubtitle: item.diagramSubtitle,
     diagramImageUrl: item.diagramImageUrl,
     diagramLabeled: Boolean(item.diagramLabeled),
+    diagramZoom: Boolean(item.diagramZoom),
     assemblyTitle: item.assemblyTitle,
     assemblyCaption: item.assemblyCaption,
     assemblyBackgroundUrl: item.assemblyBackgroundUrl,
