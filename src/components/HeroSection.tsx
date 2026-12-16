@@ -20,17 +20,30 @@ export const HeroSection: React.FC<Props> = ({
   if (!block.enabled) return null;
   return (
     <section className="relative text-white pb-12 sm:pb-16 bg-white">
-      <div className="relative overflow-hidden bg-[#1b2a44] min-h-[320px] sm:min-h-[380px] lg:min-h-[480px]">
+      <div
+        className="relative overflow-hidden min-h-[320px] sm:min-h-[380px] lg:min-h-[480px]"
+        style={{
+          /* Matches baked sky in hero_filigran_panels.png so edges don't seam */
+          background:
+            "linear-gradient(180deg, #64748D 0%, #4A5A72 28%, #354366 58%, #202F4C 100%)",
+        }}
+      >
+        {/* Top-aligned; PNG left edge is alpha-faded into the matching sky gradient (no seam) */}
+        <img
+          src={`${block.backgroundUrl}${block.backgroundUrl.includes("?") ? "&" : "?"}v=panels-fade3`}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute top-0 right-0 w-[min(100%,90vw,1400px)] h-auto select-none"
+        />
         <div
           aria-hidden
-          className="absolute inset-0 bg-no-repeat"
+          className="absolute inset-0 pointer-events-none"
           style={{
-            backgroundImage: `linear-gradient(to right, rgba(15, 27, 48, 0.55) 0%, rgba(15, 27, 48, 0.18) 34%, rgba(15, 27, 48, 0) 58%), url('${block.backgroundUrl}')`,
-            backgroundSize: "cover",
-            backgroundPosition: "right center",
+            background:
+              "linear-gradient(90deg, rgba(32,47,76,0.82) 0%, rgba(32,47,76,0.45) 28%, rgba(32,47,76,0.12) 48%, rgba(32,47,76,0) 62%)",
           }}
         />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-left pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 flex items-center min-h-[320px] sm:min-h-[380px] lg:min-h-[480px]">
+        <div className="relative z-10 max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-left pt-12 md:pt-16 lg:pt-20 pb-12 md:pb-16 flex items-center min-h-[320px] sm:min-h-[380px] lg:min-h-[480px]">
           <div className="max-w-md lg:max-w-lg">
             {block.badge && (
               <div className="inline-flex items-center px-0 py-0 text-[#b8cd33] font-medium text-xs uppercase tracking-widest mb-5">
@@ -74,7 +87,7 @@ export const HeroSection: React.FC<Props> = ({
         </div>
       </div>
       {block.cards.length > 0 && (
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 md:-mt-8">
+        <div className="relative z-10 max-w-site mx-auto px-4 sm:px-6 lg:px-8 -mt-6 md:-mt-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 text-center">
             {block.cards.map((card, index) => {
               const isLastOdd =

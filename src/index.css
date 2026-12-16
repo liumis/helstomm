@@ -3,6 +3,8 @@
 @theme {
   --font-sans: 'Poppins', sans-serif;
   --font-poppins: 'Poppins', sans-serif;
+  /* Site content rail: wider than Tailwind 7xl (1280) for ~1920 notebooks */
+  --max-width-site: 1800px;
 }
 
 :root {

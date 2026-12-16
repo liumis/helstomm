@@ -96,7 +96,7 @@ export const Footer: React.FC = () => {
       id="susisiekite-su-mumis"
       className="bg-[#F6F7F9] border-t border-[#C9CED6] pt-16 pb-12"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Contact Form Section matching mockup design */}
         <div className="max-w-4xl mx-auto space-y-6">
           <div className="text-center">

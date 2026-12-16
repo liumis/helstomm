@@ -36,7 +36,7 @@ export const ProjectsSection: React.FC<Props> = ({ onOpenAnalysisModal }) => {
   );
   return (
     <section id="projektai-realizacija" className="py-20 bg-slate-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           {page.badge && (
             <span className="text-[#b8cd33] font-medium uppercase text-xs tracking-widest bg-[#b8cd33]/20 px-3 py-1 rounded-sm inline-block mb-6">

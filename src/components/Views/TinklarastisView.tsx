@@ -305,7 +305,7 @@ export function TinklarastisView({
 
   return (
     <div className="bg-slate-50 min-h-screen pb-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
         <h1 className="text-3xl md:text-5xl font-semibold tracking-tight text-slate-900">
           {page.title}
         </h1>

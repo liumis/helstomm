@@ -117,7 +117,7 @@ export const Header: React.FC<Props> = ({
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80">
       <div className="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="max-w-site mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-4">
             {labels.companyLine && (
               <span className="hidden sm:inline-block text-slate-400 font-medium">
@@ -172,7 +172,7 @@ export const Header: React.FC<Props> = ({
           </div>
         </div>
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <div className="flex items-center justify-between">
           <a
             href="/"

@@ -49,7 +49,7 @@ export const PastataiView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
   return (
     <div className="py-12 bg-white space-y-20">
       {/* Header Banner matching mockup Page 3 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <span className="text-[#b8cd33] font-medium uppercase text-xs tracking-widest bg-[#b8cd33]/20 px-3 py-1 rounded-sm inline-block mb-8">
           Surenkama-monolitinė Karkaso Sistema
         </span>
@@ -67,7 +67,7 @@ export const PastataiView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
       </div>
 
       {/* Interactive Diagram Component */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         <InteractiveDiagram
           title="PASTATO KONSTRUKCINIS MODELIS"
           subtitle="Spustelėkite aktyvias nuorodas, kad pamatytumėte Filigran sienų ir perdangų jungtis"
@@ -77,7 +77,7 @@ export const PastataiView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
       </div>
 
       {/* Video & Assembly Walkthrough Section matching mockup Page 3 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
         <h2 className="text-2xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-10">
           GREITAS KONSTRUKCIJŲ SURINKIMAS
         </h2>

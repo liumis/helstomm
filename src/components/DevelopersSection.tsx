@@ -20,7 +20,7 @@ export const DevelopersSection: React.FC<Props> = ({
 
   return (
     <section className="py-20 bg-slate-900 text-white relative overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-4xl mx-auto mb-20">
           {block.badge && (
             <span className="text-[#b8cd33] font-medium uppercase text-xs tracking-widest bg-[#b8cd33]/10 px-3 py-1 rounded-sm inline-block mb-6 border border-[#b8cd33]/20">

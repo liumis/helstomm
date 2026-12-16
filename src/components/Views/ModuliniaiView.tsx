@@ -29,7 +29,7 @@ const BLOCKS = [
 export const ModuliniaiView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
   return (
     <div className="py-12 bg-white space-y-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <span className="text-[#b8cd33] font-medium uppercase text-xs tracking-widest bg-[#b8cd33]/20 px-3 py-1 rounded-sm inline-block mb-8">
           MS ir slėptuvės
         </span>
@@ -48,7 +48,7 @@ export const ModuliniaiView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
         </p>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {BLOCKS.map((block) => (
           <article
             key={block.title}

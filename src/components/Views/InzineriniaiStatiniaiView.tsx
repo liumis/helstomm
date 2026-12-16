@@ -18,7 +18,7 @@ export const InzineriniaiStatiniaiView: React.FC<Props> = ({
   return (
     <div className="py-12 bg-white space-y-20">
       {/* Header Banner matching mockup Page 2 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <span className="text-[#b8cd33] font-medium uppercase text-xs tracking-widest bg-[#b8cd33]/20 px-3 py-1 rounded-sm inline-block mb-8">
           Specialioji Inžinerija
         </span>
@@ -34,7 +34,7 @@ export const InzineriniaiStatiniaiView: React.FC<Props> = ({
       </div>
 
       {/* Interactive Diagram Component */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         <InteractiveDiagram
           title={ENGINEERING.diagramTitle}
           subtitle={ENGINEERING.diagramSubtitle}
@@ -46,7 +46,7 @@ export const InzineriniaiStatiniaiView: React.FC<Props> = ({
       </div>
 
       {/* Video & Assembly Section matching mockup Page 2 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
         <h2 className="text-2xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-10">
           LENGVAS SURINKIMAS KIEKVIENAM MONTUOTOJUI
         </h2>

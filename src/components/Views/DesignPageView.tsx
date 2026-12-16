@@ -40,7 +40,7 @@ export const DesignPageView: React.FC<Props> = ({
   }
   return (
     <div className="py-12 bg-white space-y-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center">
         {item.badge && (
           <span className="text-[#b8cd33] font-medium uppercase text-xs tracking-widest bg-[#b8cd33]/20 px-3 py-1 rounded-sm inline-block mb-8">
             {item.badge}
@@ -60,7 +60,7 @@ export const DesignPageView: React.FC<Props> = ({
           </p>
         )}
       </div>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         <InteractiveDiagram
           title={item.diagramTitle}
           subtitle={item.diagramSubtitle}
@@ -72,7 +72,7 @@ export const DesignPageView: React.FC<Props> = ({
         />
       </div>
       {(item.assemblyTitle || item.ctaLabel) && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+        <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
           {item.assemblyTitle && (
             <h2 className="text-2xl md:text-4xl font-bold text-slate-900 uppercase tracking-tight mb-10">
               {item.assemblyTitle}

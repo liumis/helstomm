@@ -71,7 +71,7 @@ export const PerdangosView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
   return (
     <div className="py-12 bg-white space-y-20">
       {/* Header Banner matching mockup Page 6 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <span className="text-[#b8cd33] font-medium uppercase text-xs tracking-widest bg-[#b8cd33]/20 px-3 py-1 rounded-sm inline-block mb-8">
           Iki 50% Greitesnis Įrengimas
         </span>
@@ -88,7 +88,7 @@ export const PerdangosView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
       </div>
 
       {/* Section 1: KONSTRUKCINIAI SPRENDIMAI matching mockup Page 6 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight text-center mb-12">
           KONSTRUKCINIAI SPRENDIMAI
         </h2>
@@ -117,7 +117,7 @@ export const PerdangosView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
       </div>
 
       {/* Section 2: KONSTRUKCINĖ SCHEMA matching mockup Page 6 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         <div className="bg-[#F6F7F9] rounded-sm p-6 md:p-10 border border-[#C9CED6]">
           <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight text-center mb-12">
             KONSTRUKCINĖ SCHEMA
@@ -185,7 +185,7 @@ export const PerdangosView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
       </div>
 
       {/* Section 3: PRIVALUMAI matching mockup Page 6 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight text-center mb-14">
           PRIVALUMAI
         </h2>
@@ -254,7 +254,7 @@ export const PerdangosView: React.FC<Props> = ({ onOpenAnalysisModal }) => {
       </div>
 
       {/* Section 4: MAZGAI - JUNGTYS matching mockup Page 6 */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
         <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight mb-10">
           MAZGAI - JUNGTYS
         </h2>

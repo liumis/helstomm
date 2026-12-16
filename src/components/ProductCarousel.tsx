@@ -184,7 +184,7 @@ export const ProductCarousel: React.FC<Props> = ({
   };
   return (
     <section className="py-16 md:py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section 1: MES OPTIMIZUOJAME STATYBOS PROCESĄ */}
         <div className="mb-20">
           <div className="text-center mb-16">
