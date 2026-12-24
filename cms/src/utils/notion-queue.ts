@@ -1,5 +1,6 @@
 import type { Core } from '@strapi/strapi';
 import { sendFormNotification, getClientMeta } from './form-intake';
+import { mailFromFallback } from './mail-send';
 import { syncWebsiteEventToNotion, type NotionCrmEvent } from './notion-crm';
 
 const UID = 'api::notion-sync-job.notion-sync-job' as const;
@@ -41,7 +42,7 @@ async function alertFailedJob(strapi: Core.Strapi, payload: NotionCrmEvent, last
       kind: 'calculator',
       recipients: ['projektai@helstomm.lt'],
       fromName: 'Helstomm Group',
-      fromEmail: process.env.SMTP_FROM || 'noreply@helstomm.lt',
+      fromEmail: mailFromFallback(),
       meta: getClientMeta({ request: { headers: {}, ip: '' } }),
       fields: [
         { label: 'Notion eilė', value: 'Nepavyko įrašyti po 3 bandymų' },

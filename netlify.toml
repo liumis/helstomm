@@ -16,6 +16,36 @@
   force = true
 
 [[redirects]]
+  from = "/dokumentai/pristatymai/*"
+  to = "/dokumentai/pristatymai/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/sleptuves"
+  to = "/sleptuves/"
+  status = 301
+
+[[redirects]]
+  from = "/sleptuves/"
+  to = "/sleptuves/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/sleptuves/gidas/:slug"
+  to = "/sleptuves/gidas/:slug/"
+  status = 301
+
+[[redirects]]
+  from = "/sleptuves/gidas/:slug/"
+  to = "/sleptuves/gidas/:slug/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/sleptuves/*"
+  to = "/sleptuves/:splat"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

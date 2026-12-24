@@ -108,6 +108,20 @@ export interface ProductAdvantage extends Struct.ComponentSchema {
   };
 }
 
+export interface ProductGalleryItem extends Struct.ComponentSchema {
+  collectionName: 'components_product_gallery_items';
+  info: {
+    description: 'Gaminio galerijos nuotrauka';
+    displayName: 'Nuotrauka';
+    icon: 'picture';
+  };
+  attributes: {
+    caption: Schema.Attribute.String;
+    image: Schema.Attribute.Media<'images'>;
+    imageUrl: Schema.Attribute.Text;
+  };
+}
+
 export interface ProductJoint extends Struct.ComponentSchema {
   collectionName: 'components_product_joints';
   info: {
@@ -188,6 +202,7 @@ declare module '@strapi/strapi' {
       'mokymai.manual': MokymaiManual;
       'mokymai.topic': MokymaiTopic;
       'product.advantage': ProductAdvantage;
+      'product.gallery-item': ProductGalleryItem;
       'product.joint': ProductJoint;
       'product.paragraph': ProductParagraph;
       'product.spec': ProductSpec;

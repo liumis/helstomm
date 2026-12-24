@@ -8,6 +8,8 @@ import {
 } from '../../../utils/form-intake';
 import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
+import { withProjectCopy } from '../../../utils/mail-templates';
+import { sendDownloadWelcome } from '../../../utils/participant-mail';
 
 const ALLOWED_CODES = new Set([
   'P1',
@@ -120,7 +122,11 @@ export default factories.createCoreController(
       const meta = getClientMeta(ctx);
       const attribution = attributionFromBody(body);
       const mail = kind === 'download' ? null : await getMailSettings(strapi);
-      const recipients = mail ? notifyEmailsFor('calculator', mail) : [];
+      const recipients = mail
+        ? kind === 'ask'
+          ? withProjectCopy(notifyEmailsFor('calculator', mail))
+          : notifyEmailsFor('calculator', mail)
+        : [];
 
       const entry = await strapi.documents('api::calculator-submission.calculator-submission').create({
         data: {
@@ -167,6 +173,15 @@ export default factories.createCoreController(
         audience,
         summary: kind === 'download' ? 'Parsisiųstas PDF' : summary,
         ...attribution,
+      });
+
+      await sendDownloadWelcome(strapi, {
+        email,
+        name,
+        company,
+        documentTitle: title || code,
+        usagePageId: (notion && 'usagePageId' in notion && notion.usagePageId) || '',
+        consent: newsConsent,
       });
 
       if (kind !== 'download' && mail) {

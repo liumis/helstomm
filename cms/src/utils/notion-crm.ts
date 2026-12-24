@@ -20,7 +20,8 @@ export type NotionCrmAction =
   | 'download'
   | 'training'
   | 'contact'
-  | 'analysis';
+  | 'analysis'
+  | 'shelter';
 
 export type NotionCrmEvent = {
   action: NotionCrmAction;
@@ -186,6 +187,7 @@ export function actionLabel(action: NotionCrmEvent['action']) {
   if (action === 'download') return 'Parsisiųstas PDF';
   if (action === 'analysis') return 'Projekto analizė';
   if (action === 'contact') return 'Užklausos forma';
+  if (action === 'shelter') return 'Slėptuvių užklausa';
   if (action === 'notify') return 'Naujienlaiškio prenumerata';
   if (action === 'register' || action === 'view' || action === 'training') return 'Registracija';
   return 'Atrakinti rezultatai';
@@ -662,7 +664,30 @@ async function createUsage(event: NotionCrmEvent, usageSchema: SourceSchema, per
   setRelation(usageProps, usageSchema, ['Kontaktas CRM'], personId);
   if (catalogId) setRelation(usageProps, usageSchema, ['Skaičiuoklė', 'Skaiciuokle', 'Skaičiuokle'], catalogId);
   setSelect(usageProps, usageSchema, ['Auditorija'], audienceLabel(event));
-  await createPage(ds().usage, usageProps);
+  const created = await createPage(ds().usage, usageProps);
+  return String(created?.id || '');
+}
+
+function checkboxIsTrue(page: any, ...aliases: string[]) {
+  return aliases.some((alias) => richTextOf(page, fold(alias)) === 'true');
+}
+
+export async function welcomeEmailAlreadySent(email: string) {
+  if (!token() || !email) return false;
+  const usageSchema = await loadSchema(ds().usage);
+  const prop = findProp(usageSchema, 'El. paštas', 'El. pastas');
+  if (!prop) return false;
+  const pages = await queryMany(usageSchema.id, emailFilter(prop, email.toLowerCase()), 50);
+  return pages.some((page) => checkboxIsTrue(page, 'Sveikinimo laiškas išsiųstas', 'Sveikinimo laiskas issiustas'));
+}
+
+export async function markWelcomeEmailSent(pageId?: string) {
+  if (!token() || !pageId) return;
+  const schema = await loadSchema(ds().usage);
+  const properties: Record<string, unknown> = {};
+  setCheckbox(properties, schema, ['Sveikinimo laiškas išsiųstas', 'Sveikinimo laiskas issiustas'], true);
+  if (Object.keys(properties).length === 0) return;
+  await notion(`/pages/${pageId}`, 'PATCH', { properties }).catch(() => null);
 }
 
 async function findByCode(schema: SourceSchema, code: string) {
@@ -709,7 +734,7 @@ async function writeTrainingRegistration(
     const patch: Record<string, unknown> = {};
     setText(patch, regsSchema, ['Pastabos'], notes);
     await notion(`/pages/${existing.id}`, 'PATCH', { properties: patch });
-    return;
+    return { created: false as const, pageId: existing.id as string };
   }
 
   const properties: Record<string, unknown> = {};
@@ -735,7 +760,7 @@ async function writeTrainingRegistration(
   setRelation(properties, regsSchema, ['Įmonė', 'Imone'], companyId);
   setRelation(properties, regsSchema, ['Programa'], program?.id);
   setCheckbox(properties, regsSchema, ['Naujas kontaktas'], personIsNew);
-  await createPage(ds().trainingRegs, properties);
+  const created = await createPage(ds().trainingRegs, properties);
 
   if (program) {
     const countProp = findProp(programsSchema, 'Registracijų sk.', 'Registraciju sk.');
@@ -746,6 +771,8 @@ async function writeTrainingRegistration(
       }).catch(() => null);
     }
   }
+
+  return { created: true as const, pageId: String(created?.id || '') };
 }
 
 export async function listAcademyGroups(programCode: string): Promise<AcademyGroup[]> {
@@ -773,11 +800,45 @@ export async function listAcademyGroups(programCode: string): Promise<AcademyGro
     .map(({ id, dateLabel, place, seatsLeft }) => ({ id, dateLabel, place, seatsLeft }));
 }
 
+function vilniusWeekday(date: Date) {
+  return new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Vilnius', weekday: 'short' }).format(date);
+}
+
+function addWorkingDays(from: Date, days: number) {
+  const date = new Date(from);
+  let left = days;
+  while (left > 0) {
+    date.setTime(date.getTime() + 24 * 60 * 60 * 1000);
+    const weekday = vilniusWeekday(date);
+    if (weekday !== 'Sat' && weekday !== 'Sun') left -= 1;
+  }
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Vilnius' }).format(date);
+}
+
 export async function markTrainingConfirmationSent(pageId?: string) {
   if (!token() || !pageId) return;
   const schema = await loadSchema(ds().trainingRegs);
   const properties: Record<string, unknown> = {};
   setCheckbox(properties, schema, ['Patvirtinimas išsiųstas', 'Patvirtinimas issiustas'], true);
+  setSelect(properties, schema, ['Kitas veiksmas'], 'Paskambinti dėl datos');
+  const nextAction = findProp(schema, 'Kitas veiksmas');
+  if (nextAction && !properties[nextAction.name]) {
+    setText(properties, schema, ['Kitas veiksmas'], 'Paskambinti dėl datos');
+  }
+  setText(properties, schema, ['Terminas'], addWorkingDays(new Date(), 2));
+  if (Object.keys(properties).length === 0) return;
+  await notion(`/pages/${pageId}`, 'PATCH', { properties }).catch(() => null);
+}
+
+export async function markTrainingConfirmationFailed(pageId: string | undefined, error: string) {
+  if (!token() || !pageId) return;
+  const schema = await loadSchema(ds().trainingRegs);
+  const page = await pageExists(pageId);
+  const notes = [richTextOf(page, 'pastabos'), `Patvirtinimas nepavyko: ${clip(error, 300)}`]
+    .filter(Boolean)
+    .join('\n');
+  const properties: Record<string, unknown> = {};
+  setText(properties, schema, ['Pastabos'], notes);
   if (Object.keys(properties).length === 0) return;
   await notion(`/pages/${pageId}`, 'PATCH', { properties }).catch(() => null);
 }
@@ -799,15 +860,27 @@ export async function syncWebsiteEventToNotion(event: NotionCrmEvent, log?: Logg
       const peopleSchema = await loadSchema(ds().people);
       const { person, personIsNew } = await upsertPerson({ ...event, email }, peopleSchema);
 
+      let trainingCreated = false;
+      let trainingPageId = '';
       if (event.action === 'training') {
-        await writeTrainingRegistration({ ...event, email }, person.id, '', personIsNew);
+        const training = await writeTrainingRegistration({ ...event, email }, person.id, '', personIsNew);
+        trainingCreated = Boolean(training?.created);
+        trainingPageId = training?.pageId || '';
       }
 
       const usageSchema = await loadSchema(ds().usage);
-      await createUsage({ ...event, email }, usageSchema, person.id, personIsNew);
+      const usagePageId = await createUsage({ ...event, email }, usageSchema, person.id, personIsNew);
 
       log?.info(`Notion CRM synced ${event.action} ${event.code || ''}`);
-      return { skipped: false as const, personId: person?.id as string, companyId: '', newPerson: personIsNew };
+      return {
+        skipped: false as const,
+        personId: person?.id as string,
+        companyId: '',
+        newPerson: personIsNew,
+        trainingCreated,
+        trainingPageId,
+        usagePageId,
+      };
     });
   } catch (error) {
     log?.error(`Notion CRM sync failed: ${String(error).slice(0, 300)}`);

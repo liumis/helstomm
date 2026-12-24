@@ -1,5 +1,5 @@
 import type { ProductCatalogItem, ProductLayout } from '../types';
-import { FALLBACK_PRODUCTS } from '../data/productCatalog';
+import { FALLBACK_PRODUCTS, galleryForSlug } from '../data/productCatalog';
 
 const STRAPI_URL = (import.meta.env.VITE_STRAPI_URL as string | undefined)?.replace(/\/$/, '') || '';
 
@@ -34,6 +34,12 @@ type StrapiJoint = {
   file?: StrapiMedia | StrapiMedia[] | null;
 };
 
+type StrapiGalleryItem = {
+  caption?: string;
+  imageUrl?: string;
+  image?: StrapiMedia | StrapiMedia[] | null;
+};
+
 type StrapiParagraph = {
   highlight?: string;
   text?: string;
@@ -59,6 +65,8 @@ type StrapiProduct = {
   catalogFile?: StrapiMedia | StrapiMedia[] | null;
   jointsTitle?: string;
   jointsCtaLabel?: string;
+  galleryTitle?: string;
+  gallery?: StrapiGalleryItem[] | null;
   showInMenu?: boolean;
   showInCarousel?: boolean;
   sortOrder?: number;
@@ -158,6 +166,16 @@ function mapProduct(row: StrapiProduct): ProductCatalogItem | null {
         imageUrl: mediaUrl(item.image) || item.imageUrl || '',
         fileUrl: mediaUrl(item.file) || '',
       })),
+    ...galleryForSlug(
+      row.slug,
+      (row.gallery || [])
+        .map((item) => ({
+          caption: item.caption || '',
+          imageUrl: mediaUrl(item.image) || item.imageUrl || '',
+        }))
+        .filter((item) => item.imageUrl),
+      row.galleryTitle || '',
+    ),
     schemaParagraphs: (row.schemaParagraphs || [])
       .filter((item) => item.text)
       .map((item) => ({
@@ -169,13 +187,15 @@ function mapProduct(row: StrapiProduct): ProductCatalogItem | null {
 
 const POPULATE =
   'populate[advantages][populate]=icon&populate[tiles][populate]=image&populate[joints][populate][0]=image&populate[joints][populate][1]=file&populate[schemaParagraphs]=true&populate[specs]=true&populate[image]=true&populate[menuIcon]=true&populate[schemaImage]=true&populate[catalogFile]=true';
+const POPULATE_WITH_GALLERY = `${POPULATE}&populate[gallery][populate]=image`;
 
 export async function fetchProducts(): Promise<ProductCatalogItem[]> {
   try {
-    const response = await fetch(
-      `${STRAPI_URL}/api/products?${POPULATE}&sort=sortOrder:asc&pagination[pageSize]=100`
-    );
-
+    const query = `sort=sortOrder:asc&pagination[pageSize]=100`;
+    let response = await fetch(`${STRAPI_URL}/api/products?${POPULATE_WITH_GALLERY}&${query}`);
+    if (!response.ok) {
+      response = await fetch(`${STRAPI_URL}/api/products?${POPULATE}&${query}`);
+    }
     if (!response.ok) {
       throw new Error(`Strapi products request failed: ${response.status}`);
     }

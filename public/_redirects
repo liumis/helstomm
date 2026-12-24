@@ -1,4 +1,10 @@
 # Proxy form/API calls to Strapi. Keep in sync with VITE_STRAPI_URL on deploy.
 https://www.helstomm.lt/*  https://helstomm.lt/:splat  301
 /api/*  https://cms.helstomm.lt/api/:splat  200
+/dokumentai/pristatymai/*  /dokumentai/pristatymai/:splat  200
+/sleptuves  /sleptuves/  301
+/sleptuves/  /sleptuves/index.html  200
+/sleptuves/gidas/:slug  /sleptuves/gidas/:slug/  301
+/sleptuves/gidas/:slug/  /sleptuves/gidas/:slug/index.html  200
+/sleptuves/*  /sleptuves/:splat  200
 /*      /index.html   200

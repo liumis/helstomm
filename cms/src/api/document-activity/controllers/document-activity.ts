@@ -2,6 +2,7 @@ import { factories } from '@strapi/strapi';
 import { attributionFromBody, getClientMeta } from '../../../utils/form-intake';
 import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
+import { sendDownloadWelcome } from '../../../utils/participant-mail';
 
 function asRecord(value: unknown): Record<string, unknown> {
   if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -86,6 +87,15 @@ export default factories.createCoreController(
         personId: asText(body.kontaktoId || body.personId, 80),
         consent: newsConsent,
         ...attribution,
+      });
+
+      await sendDownloadWelcome(strapi, {
+        email,
+        name,
+        company,
+        documentTitle: title || code || slug || 'Helstomm dokumentas',
+        usagePageId: (notion && 'usagePageId' in notion && notion.usagePageId) || '',
+        consent: newsConsent,
       });
 
       ctx.body = {

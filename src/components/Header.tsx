@@ -323,6 +323,12 @@ export const Header: React.FC<Props> = ({
               {labels.menuGamyba}
             </a>
             <a
+              href="/sleptuves/"
+              className="px-3 py-2 rounded-sm transition-colors hover:bg-slate-100 text-slate-700"
+            >
+              Slėptuvės
+            </a>
+            <a
               href={pathForView("igyyvendinti-projektai")}
               onClick={(e) => {
                 e.preventDefault();
@@ -438,6 +444,12 @@ export const Header: React.FC<Props> = ({
           >
             {labels.menuGamyba}
           </button>
+          <a
+            href="/sleptuves/"
+            className="block w-full text-left font-medium text-slate-900 py-2 border-b border-slate-100"
+          >
+            Slėptuvės
+          </a>
           <button
             onClick={() => handleNavClick("igyyvendinti-projektai")}
             className="w-full text-left font-medium text-slate-900 py-2 border-b border-slate-100"

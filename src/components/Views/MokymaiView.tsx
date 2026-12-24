@@ -328,6 +328,16 @@ export const MokymaiView: React.FC<Props> = () => {
               <b>REZULTATAS</b>Helstomm sertifikatas, įrašas į sertifikuotų
               montuotojų sąrašą, užsakymai iš Helstomm klientų.
             </div>
+            <div className="mat">
+              <b>Medžiaga prieš mokymus</b>
+              <a
+                href="/dokumentai/pristatymai/helstomm-pristatymas-statybininkams.pdf"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Helstomm pristatymas statybininkams (PDF)
+              </a>
+            </div>
             <div className="go">
               <button
                 type="button"
@@ -363,6 +373,16 @@ export const MokymaiView: React.FC<Props> = () => {
             <div className="res">
               <b>REZULTATAS</b>Projektavimo vadovas, mazgų biblioteka ir
               tiesioginis kontaktas su Helstomm konstruktoriumi.
+            </div>
+            <div className="mat">
+              <b>Medžiaga prieš mokymus</b>
+              <a
+                href="/dokumentai/pristatymai/helstomm-pristatymas-projektuotojams.pdf"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Helstomm pristatymas projektuotojams (PDF)
+              </a>
             </div>
             <div className="go">
               <button
@@ -400,6 +420,16 @@ export const MokymaiView: React.FC<Props> = () => {
             <div className="res">
               <b>REZULTATAS</b>Brigada išmoksta dirbdama savo objekte, o pirmas
               montavimas vyksta be klaidų.
+            </div>
+            <div className="mat">
+              <b>Medžiaga prieš mokymus</b>
+              <a
+                href="/dokumentai/pristatymai/helstomm-pristatymas-statybininkams.pdf"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Helstomm pristatymas statybininkams (PDF)
+              </a>
             </div>
             <div className="go">
               <button

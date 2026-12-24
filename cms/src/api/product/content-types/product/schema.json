@@ -98,6 +98,14 @@
     "jointsCtaLabel": {
       "type": "string"
     },
+    "galleryTitle": {
+      "type": "string"
+    },
+    "gallery": {
+      "type": "component",
+      "repeatable": true,
+      "component": "product.gallery-item"
+    },
     "showInMenu": {
       "type": "boolean",
       "default": true

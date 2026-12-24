@@ -1,9 +1,11 @@
 import path from 'path';
 import fs from 'fs';
-import nodemailer from 'nodemailer';
 import type { Core } from '@strapi/strapi';
+import { deliverMail, mailConfigured, mailFromFallback } from './mail-send';
 
-export type FormKind = 'contact' | 'analysis' | 'training' | 'calculator';
+export { mailConfigured };
+
+export type FormKind = 'contact' | 'analysis' | 'training' | 'calculator' | 'shelter';
 export type DeviceType = 'desktop' | 'mobile';
 
 export type ClientMeta = {
@@ -49,6 +51,7 @@ const MAX_FILE_BYTES: Record<FormKind, number> = {
   analysis: 50 * 1024 * 1024,
   training: 0,
   calculator: 0,
+  shelter: 0,
 };
 
 const FORM_TITLES: Record<FormKind, string> = {
@@ -56,6 +59,7 @@ const FORM_TITLES: Record<FormKind, string> = {
   analysis: 'Projekto analizės užklausa',
   training: 'Mokymų registracija',
   calculator: 'Skaičiuoklės pateikimas',
+  shelter: 'Slėptuvių užklausa',
 };
 
 function firstHeader(value: string | string[] | undefined) {
@@ -209,7 +213,7 @@ export async function getMailSettings(strapi: Core.Strapi) {
 
   return {
     fromName: settings?.fromName || 'Helstomm Group',
-    fromEmail: settings?.fromEmail || process.env.SMTP_FROM || 'noreply@helstomm.lt',
+    fromEmail: settings?.fromEmail || mailFromFallback(),
     contactNotifyEmails:
       settings?.contactNotifyEmails || contactFallback?.targetEmail || 'info@helstomm.lt',
     analysisNotifyEmails: settings?.analysisNotifyEmails || 'info@helstomm.lt',
@@ -229,7 +233,9 @@ export function notifyEmailsFor(kind: FormKind, settings: Awaited<ReturnType<typ
         ? settings.analysisNotifyEmails
         : kind === 'calculator'
           ? settings.calculatorNotifyEmails
-          : settings.trainingNotifyEmails;
+          : kind === 'shelter'
+            ? 'projektai@helstomm.lt'
+            : settings.trainingNotifyEmails;
   const emails = parseEmails(raw);
   return emails.length > 0 ? emails : ['info@helstomm.lt'];
 }
@@ -341,6 +347,38 @@ function resolveUploadedPath(strapi: Core.Strapi, uploaded: any) {
   return fs.existsSync(filePath) ? filePath : '';
 }
 
+export async function sendHtmlMail(
+  strapi: Core.Strapi,
+  input: {
+    to: string[];
+    cc?: string[];
+    replyTo?: string;
+    subject: string;
+    html: string;
+    text: string;
+    fromName: string;
+    fromEmail: string;
+  }
+) {
+  if (!mailConfigured()) {
+    strapi.log.warn(`HTML email skipped: RESEND_API_KEY and SMTP_HOST are not set. Subject: ${input.subject}`);
+    return { sent: false, reason: 'smtp-missing' as const };
+  }
+
+  const result = await deliverMail({
+    to: input.to,
+    cc: input.cc,
+    replyTo: input.replyTo,
+    subject: input.subject,
+    html: input.html,
+    text: input.text,
+    fromName: input.fromName,
+    fromEmail: input.fromEmail,
+  });
+  strapi.log.info(`HTML email sent via ${result.provider} to ${input.to.join(', ')}`);
+  return { sent: true as const };
+}
+
 export async function sendFormNotification(
   strapi: Core.Strapi,
   input: {
@@ -360,23 +398,12 @@ export async function sendFormNotification(
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean);
-  const host = process.env.SMTP_HOST;
-  if (!host) {
+  if (!mailConfigured()) {
     strapi.log.warn(
-      `Form email skipped (${input.kind}): SMTP_HOST is not set. Submission was saved.`
+      `Form email skipped (${input.kind}): RESEND_API_KEY and SMTP_HOST are not set. Submission was saved.`
     );
     return { sent: false, reason: 'smtp-missing' as const };
   }
-
-  const transporter = nodemailer.createTransport({
-    host,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: process.env.SMTP_SECURE === 'true',
-    auth:
-      process.env.SMTP_USER && process.env.SMTP_PASS
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
-        : undefined,
-  });
 
   const html = renderEmailHtml(input);
   const text = renderEmailText(input);
@@ -391,16 +418,17 @@ export async function sendFormNotification(
     })
     .filter(Boolean) as { filename: string; path: string }[];
 
-  await transporter.sendMail({
-    from: `${input.fromName} <${input.fromEmail}>`,
-    to: input.recipients.join(', '),
-    replyTo: input.replyTo || undefined,
+  const result = await deliverMail({
+    to: input.recipients,
+    replyTo: input.replyTo,
     subject: `[Helstomm] ${FORM_TITLES[input.kind]}: ${input.fields[0]?.value || ''}`.trim(),
     text,
     html,
+    fromName: input.fromName,
+    fromEmail: input.fromEmail,
     attachments,
   });
 
-  strapi.log.info(`Form email sent (${input.kind}) to ${input.recipients.join(', ')}`);
+  strapi.log.info(`Form email sent via ${result.provider} (${input.kind}) to ${input.recipients.join(', ')}`);
   return { sent: true as const };
 }

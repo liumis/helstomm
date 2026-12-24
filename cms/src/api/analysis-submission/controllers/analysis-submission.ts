@@ -9,6 +9,7 @@ import {
 } from '../../../utils/form-intake';
 import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
+import { withProjectCopy } from '../../../utils/mail-templates';
 
 export default factories.createCoreController(
   'api::analysis-submission.analysis-submission',
@@ -34,7 +35,7 @@ export default factories.createCoreController(
       const attribution = attributionFromBody(body);
       const pageUrl = String(body.pageUrl || '').trim().slice(0, 500);
       const mail = await getMailSettings(strapi);
-      const recipients = notifyEmailsFor('analysis', mail);
+      const recipients = withProjectCopy(notifyEmailsFor('analysis', mail));
       const uploadedFiles = await uploadFormFiles(
         strapi,
         ctx,

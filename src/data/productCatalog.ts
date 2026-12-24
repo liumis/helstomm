@@ -1,5 +1,46 @@
 import { PRODUCT_SEEDS } from '../../cms/src/seeds/products';
-import type { ProductCatalogItem } from '../types';
+import type { ProductCatalogItem, ProductGalleryItem } from '../types';
+
+export const PRODUCT_GALLERIES: Record<string, { title: string; photos: ProductGalleryItem[] }> = {
+  perdangos: {
+    title: 'NUOTRAUKOS',
+    photos: [
+      {
+        caption: 'Filigran perdangos montavimas aikštelėje',
+        imageUrl: '/gaminiai/perdangos/01-aikstele.jpg',
+      },
+      {
+        caption: 'Filigran perdangos plokštės gamykloje',
+        imageUrl: '/gaminiai/perdangos/02-gamykla.jpg',
+      },
+      {
+        caption: 'Sumontuota Filigran perdanga su lygiu paviršiumi',
+        imageUrl: '/gaminiai/perdangos/03-vidus.jpg',
+      },
+      {
+        caption: 'Filigran perdangos erdviniai armatūros karkasai',
+        imageUrl: '/gaminiai/perdangos/04-girderiai.jpg',
+      },
+    ],
+  },
+};
+
+export function galleryForSlug(slug: string, current?: ProductGalleryItem[], title?: string) {
+  const fallback = PRODUCT_GALLERIES[slug];
+  const cms = (current || []).filter((item) => item.imageUrl);
+  if (cms.length > 0) {
+    const seen = new Set(cms.map((item) => item.imageUrl));
+    const extra = (fallback?.photos || []).filter((item) => !seen.has(item.imageUrl));
+    return {
+      galleryTitle: title || fallback?.title || 'NUOTRAUKOS',
+      gallery: [...cms, ...extra],
+    };
+  }
+  return {
+    galleryTitle: title || fallback?.title || '',
+    gallery: fallback?.photos || [],
+  };
+}
 
 export const FALLBACK_PRODUCTS: ProductCatalogItem[] = PRODUCT_SEEDS.map((product) => ({
   id: product.slug,
@@ -37,4 +78,5 @@ export const FALLBACK_PRODUCTS: ProductCatalogItem[] = PRODUCT_SEEDS.map((produc
   })),
   joints: product.joints,
   schemaParagraphs: product.schemaParagraphs,
+  ...galleryForSlug(product.slug, product.gallery, product.galleryTitle),
 }));

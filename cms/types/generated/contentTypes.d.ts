@@ -581,9 +581,12 @@ export interface ApiCalculatorSubmissionCalculatorSubmission
     firstName: Schema.Attribute.String;
     inputs: Schema.Attribute.JSON;
     ipAddress: Schema.Attribute.String;
-    kind: Schema.Attribute.Enumeration<['calculation', 'ask', 'notify', 'download']> &
+    kind: Schema.Attribute.Enumeration<
+      ['calculation', 'ask', 'notify', 'download']
+    > &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<'calculation'>;
+    landingPath: Schema.Attribute.String;
     lastName: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -598,6 +601,7 @@ export interface ApiCalculatorSubmissionCalculatorSubmission
     projectName: Schema.Attribute.String;
     publishedAt: Schema.Attribute.DateTime;
     question: Schema.Attribute.Text;
+    referrer: Schema.Attribute.String;
     results: Schema.Attribute.JSON;
     submittedAt: Schema.Attribute.DateTime;
     summary: Schema.Attribute.Text;
@@ -606,6 +610,11 @@ export interface ApiCalculatorSubmissionCalculatorSubmission
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     userAgent: Schema.Attribute.Text;
+    utmCampaign: Schema.Attribute.String;
+    utmContent: Schema.Attribute.String;
+    utmMedium: Schema.Attribute.String;
+    utmSource: Schema.Attribute.String;
+    utmTerm: Schema.Attribute.String;
   };
 }
 
@@ -780,49 +789,11 @@ export interface ApiContactSubmissionContactSubmission
   };
 }
 
-export interface ApiNotionSyncJobNotionSyncJob
-  extends Struct.CollectionTypeSchema {
-  collectionName: 'notion_sync_jobs';
-  info: {
-    description: 'Nepavyk\u0119 Notion CRM \u012Fra\u0161ai pakartojimui';
-    displayName: 'Notion eil\u0117';
-    pluralName: 'notion-sync-jobs';
-    singularName: 'notion-sync-job';
-  };
-  options: {
-    draftAndPublish: false;
-  };
-  attributes: {
-    action: Schema.Attribute.String;
-    alertedAt: Schema.Attribute.DateTime;
-    attempts: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    lastError: Schema.Attribute.Text;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'api::notion-sync-job.notion-sync-job'
-    > &
-      Schema.Attribute.Private;
-    nextAttemptAt: Schema.Attribute.DateTime;
-    payload: Schema.Attribute.JSON;
-    publishedAt: Schema.Attribute.DateTime;
-    status: Schema.Attribute.Enumeration<['pending', 'done', 'failed']> &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'pending'>;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-  };
-}
-
 export interface ApiDocumentActivityDocumentActivity
   extends Struct.CollectionTypeSchema {
   collectionName: 'document_activities';
   info: {
-    description: 'Dokument\u0173 registracijos, per\u017ei\u016bros ir PDF atsisiuntimai';
+    description: 'Dokument\u0173 registracijos, per\u017Ei\u016Bros ir PDF atsisiuntimai';
     displayName: 'Dokument\u0173 veiksmai';
     pluralName: 'document-activities';
     singularName: 'document-activity';
@@ -893,6 +864,7 @@ export interface ApiDokumentaiSettingDokumentaiSetting
     emptyCta: Schema.Attribute.String;
     emptyIntro: Schema.Attribute.Text;
     emptyTitle: Schema.Attribute.String;
+    highlight: Schema.Attribute.String;
     intro: Schema.Attribute.Text;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -917,7 +889,7 @@ export interface ApiDokumentaiSettingDokumentaiSetting
 export interface ApiDokumentasDokumentas extends Struct.CollectionTypeSchema {
   collectionName: 'dokumentai';
   info: {
-    description: 'Montavimo vadovai ir CAD / BIM mazgai';
+    description: 'Projektavimo vadovai, mazgai, montavimo ir kokyb\u0117s instrukcijos';
     displayName: 'Dokumentai';
     pluralName: 'dokumentai';
     singularName: 'dokumentas';
@@ -932,7 +904,9 @@ export interface ApiDokumentasDokumentas extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    description: Schema.Attribute.Text;
     dwg: Schema.Attribute.Media<'files'>;
+    featured: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     fileSize: Schema.Attribute.String;
     image: Schema.Attribute.Media<'images'>;
     imageUrl: Schema.Attribute.Text;
@@ -943,16 +917,24 @@ export interface ApiDokumentasDokumentas extends Struct.CollectionTypeSchema {
     > &
       Schema.Attribute.Private;
     name: Schema.Attribute.String & Schema.Attribute.Required;
+    pages: Schema.Attribute.Integer;
     pdf: Schema.Attribute.Media<'files'>;
     pdfUrl: Schema.Attribute.Text;
     publishedAt: Schema.Attribute.DateTime;
+    publishedOn: Schema.Attribute.String;
+    relatedCodes: Schema.Attribute.Text;
+    section: Schema.Attribute.Enumeration<
+      ['projektavimas', 'montavimas', 'kokybe']
+    >;
     slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
     sortOrder: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     subcategory: Schema.Attribute.String;
     svg: Schema.Attribute.Media<'files' | 'images'>;
+    tags: Schema.Attribute.Text;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    version: Schema.Attribute.String;
   };
 }
 
@@ -1336,6 +1318,44 @@ export interface ApiMokymaiSettingMokymaiSetting
   };
 }
 
+export interface ApiNotionSyncJobNotionSyncJob
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'notion_sync_jobs';
+  info: {
+    description: 'Nepavyk\u0119 Notion CRM \u012Fra\u0161ai pakartojimui';
+    displayName: 'Notion eil\u0117';
+    pluralName: 'notion-sync-jobs';
+    singularName: 'notion-sync-job';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    action: Schema.Attribute.String;
+    alertedAt: Schema.Attribute.DateTime;
+    attempts: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    lastError: Schema.Attribute.Text;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::notion-sync-job.notion-sync-job'
+    > &
+      Schema.Attribute.Private;
+    nextAttemptAt: Schema.Attribute.DateTime;
+    payload: Schema.Attribute.JSON;
+    publishedAt: Schema.Attribute.DateTime;
+    status: Schema.Attribute.Enumeration<['pending', 'done', 'failed']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'pending'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiProductProduct extends Struct.CollectionTypeSchema {
   collectionName: 'products';
   info: {
@@ -1358,6 +1378,8 @@ export interface ApiProductProduct extends Struct.CollectionTypeSchema {
       Schema.Attribute.Private;
     description: Schema.Attribute.Text;
     detailsCadUrl: Schema.Attribute.Text;
+    gallery: Schema.Attribute.Component<'product.gallery-item', true>;
+    galleryTitle: Schema.Attribute.String;
     guidePdfUrl: Schema.Attribute.Text;
     image: Schema.Attribute.Media<'images'>;
     imageUrl: Schema.Attribute.Text;
@@ -1604,6 +1626,46 @@ export interface ApiSeoPageSeoPage extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiSleptuvesSubmissionSleptuvesSubmission
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'sleptuves_submissions';
+  info: {
+    description: 'Safe Shelter / sleptuves formos pateikimai';
+    displayName: 'Sl\u0117ptuvi\u0173 u\u017Eklausos';
+    pluralName: 'sleptuves-submissions';
+    singularName: 'sleptuves-submission';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    company: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    details: Schema.Attribute.Text;
+    deviceType: Schema.Attribute.Enumeration<['desktop', 'mobile']>;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    ipAddress: Schema.Attribute.String;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::sleptuves-submission.sleptuves-submission'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    notifyEmails: Schema.Attribute.Text;
+    publishedAt: Schema.Attribute.DateTime;
+    selector: Schema.Attribute.Text;
+    submittedAt: Schema.Attribute.DateTime;
+    topic: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    userAgent: Schema.Attribute.Text;
+  };
+}
+
 export interface ApiSlideSlide extends Struct.CollectionTypeSchema {
   collectionName: 'slides';
   info: {
@@ -1616,6 +1678,7 @@ export interface ApiSlideSlide extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    alt: Schema.Attribute.String;
     analysisCtaLabel: Schema.Attribute.String;
     badge: Schema.Attribute.String;
     calculatorLabel: Schema.Attribute.String;
@@ -1630,11 +1693,14 @@ export interface ApiSlideSlide extends Struct.CollectionTypeSchema {
     downloadsTitle: Schema.Attribute.String;
     highlights: Schema.Attribute.Text;
     image: Schema.Attribute.Media<'images'>;
+    imagePngUrl: Schema.Attribute.Text;
     imageUrl: Schema.Attribute.Text;
+    isNew: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<'oneToMany', 'api::slide.slide'> &
       Schema.Attribute.Private;
     name: Schema.Attribute.String & Schema.Attribute.Required;
+    parameters: Schema.Attribute.JSON;
     publishedAt: Schema.Attribute.DateTime;
     publishedInCarousel: Schema.Attribute.Boolean &
       Schema.Attribute.DefaultTo<true>;
@@ -1751,20 +1817,20 @@ export interface ApiTrainingSubmissionTrainingSubmission
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    daysCount: Schema.Attribute.String;
     deviceType: Schema.Attribute.Enumeration<['desktop', 'mobile']>;
     email: Schema.Attribute.Email & Schema.Attribute.Required;
+    firstName: Schema.Attribute.String;
+    groupDate: Schema.Attribute.String;
     ipAddress: Schema.Attribute.String;
+    landingPath: Schema.Attribute.String;
+    lastName: Schema.Attribute.String;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
       'oneToMany',
       'api::training-submission.training-submission'
     > &
       Schema.Attribute.Private;
-    daysCount: Schema.Attribute.String;
-    firstName: Schema.Attribute.String;
-    groupDate: Schema.Attribute.String;
-    landingPath: Schema.Attribute.String;
-    lastName: Schema.Attribute.String;
     location: Schema.Attribute.String;
     name: Schema.Attribute.String & Schema.Attribute.Required;
     newsConsent: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -1781,15 +1847,15 @@ export interface ApiTrainingSubmissionTrainingSubmission
     referrer: Schema.Attribute.String;
     submittedAt: Schema.Attribute.DateTime;
     topic: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    userAgent: Schema.Attribute.Text;
     utmCampaign: Schema.Attribute.String;
     utmContent: Schema.Attribute.String;
     utmMedium: Schema.Attribute.String;
     utmSource: Schema.Attribute.String;
     utmTerm: Schema.Attribute.String;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
-      Schema.Attribute.Private;
-    userAgent: Schema.Attribute.Text;
   };
 }
 
@@ -2398,6 +2464,7 @@ declare module '@strapi/strapi' {
       'api::projektai-setting.projektai-setting': ApiProjektaiSettingProjektaiSetting;
       'api::projektavimas.projektavimas': ApiProjektavimasProjektavimas;
       'api::seo-page.seo-page': ApiSeoPageSeoPage;
+      'api::sleptuves-submission.sleptuves-submission': ApiSleptuvesSubmissionSleptuvesSubmission;
       'api::slide.slide': ApiSlideSlide;
       'api::social-link.social-link': ApiSocialLinkSocialLink;
       'api::tinklarastis-setting.tinklarastis-setting': ApiTinklarastisSettingTinklarastisSetting;

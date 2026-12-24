@@ -1,0 +1,23 @@
+{
+  "collectionName": "components_product_gallery_items",
+  "info": {
+    "displayName": "Nuotrauka",
+    "description": "Gaminio galerijos nuotrauka",
+    "icon": "picture"
+  },
+  "options": {},
+  "attributes": {
+    "caption": {
+      "type": "string"
+    },
+    "imageUrl": {
+      "type": "text"
+    },
+    "image": {
+      "type": "media",
+      "multiple": false,
+      "required": false,
+      "allowedTypes": ["images"]
+    }
+  }
+}

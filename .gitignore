@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+_incoming-laiskai-it/
+_incoming-nauji-gaminiai/
+_incoming-sleptuves/

@@ -15,7 +15,11 @@ import type { DocumentSection, LibraryDocument } from "../../types";
 import "../../skaiciuokles.css";
 import "../../dokumentai.css";
 
-type FilterKey = "visos" | DocumentSection | "sienos" | "perdangos";
+type FilterKey = "visos" | DocumentSection | "sienos" | "perdangos" | "pristatymai";
+
+function isPresentation(doc: LibraryDocument) {
+  return doc.subcategory === "Pristatymai";
+}
 
 interface Props {
   documentSlug?: string;
@@ -69,7 +73,8 @@ function matchesFilter(doc: LibraryDocument, filter: FilterKey) {
     return doc.tags.some((tag) => tag.toLowerCase().includes("sien"));
   if (filter === "perdangos")
     return doc.tags.some((tag) => tag.toLowerCase().includes("perdang"));
-  return doc.section === filter;
+  if (filter === "pristatymai") return isPresentation(doc);
+  return doc.section === filter && !isPresentation(doc);
 }
 
 function badgeLabel(doc: LibraryDocument) {
@@ -491,18 +496,27 @@ export const DokumentaiView: React.FC<Props> = ({
   }, [documents, query, filter]);
 
   const grouped = {
-    projektavimas: visible.filter((doc) => doc.section === "projektavimas"),
-    montavimas: visible.filter((doc) => doc.section === "montavimas"),
+    pristatymai: visible.filter(isPresentation),
+    projektavimas: visible.filter(
+      (doc) => doc.section === "projektavimas" && !isPresentation(doc),
+    ),
+    montavimas: visible.filter(
+      (doc) => doc.section === "montavimas" && !isPresentation(doc),
+    ),
     kokybe: visible.filter((doc) => doc.section === "kokybe"),
   };
 
   const openDoc = documents.find((doc) => doc.id === documentSlug);
   const counts = {
     visos: documents.length,
-    projektavimas: documents.filter((doc) => doc.section === "projektavimas")
-      .length,
-    montavimas: documents.filter((doc) => doc.section === "montavimas").length,
+    projektavimas: documents.filter(
+      (doc) => doc.section === "projektavimas" && !isPresentation(doc),
+    ).length,
+    montavimas: documents.filter(
+      (doc) => doc.section === "montavimas" && !isPresentation(doc),
+    ).length,
     kokybe: documents.filter((doc) => doc.section === "kokybe").length,
+    pristatymai: documents.filter(isPresentation).length,
   };
 
   const downloadDoc = (doc: LibraryDocument) => {
@@ -534,6 +548,7 @@ export const DokumentaiView: React.FC<Props> = ({
       label: `Montavimas ir logistika · ${counts.montavimas}`,
     },
     { key: "kokybe", label: `Kokybė · ${counts.kokybe}` },
+    { key: "pristatymai", label: `Pristatymai · ${counts.pristatymai}` },
     { key: "sienos", label: "Sienos" },
     { key: "perdangos", label: "Perdangos" },
   ];
@@ -671,6 +686,58 @@ export const DokumentaiView: React.FC<Props> = ({
             </button>
           </div>
         ) : null}
+
+        {grouped.pristatymai.length > 0 && (
+          <div className="grp">
+            <div className="grp-h">
+              <div>
+                <h3>Pristatymai</h3>
+                <p>
+                  Trumpi PDF pagal auditoriją – projektuotojams, statybininkams
+                  ir vystytojams. Adresai pastovūs, tinka ir mokymų laiškams.
+                </p>
+              </div>
+            </div>
+            <div className="docs">
+              {grouped.pristatymai.map((doc) => (
+                <article key={doc.id} className="dc">
+                  <div
+                    className="pic"
+                    style={{ backgroundImage: `url(${doc.image})` }}
+                  >
+                    {badgeLabel(doc) ? (
+                      <span className="upd">{badgeLabel(doc)}</span>
+                    ) : null}
+                  </div>
+                  <div className="bd">
+                    <span className="kc">{doc.acronym}</span>
+                    <h4>{doc.name}</h4>
+                    <p>{doc.description}</p>
+                    <div className="meta">
+                      <span>
+                        v<b>{doc.version}</b>
+                      </span>
+                      <span>{doc.publishedOn}</span>
+                      {doc.pages ? <span>{doc.pages} psl.</span> : null}
+                      <span>PDF {doc.fileSize}</span>
+                    </div>
+                    <div className="tags">
+                      {doc.tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </div>
+                    <DocumentActions
+                      doc={doc}
+                      registered={registered}
+                      onView={() => onOpenDocument(doc.id)}
+                      onDownload={() => downloadDoc(doc)}
+                    />
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
 
         {grouped.projektavimas.length > 0 && (
           <div className="grp">

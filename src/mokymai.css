@@ -210,6 +210,26 @@
   font-size: 13.5px;
 }
 .mokymai-page .prog .res b { display: block; font-size: 12px; letter-spacing: 0.1em; color: var(--lime-ink); }
+.mokymai-page .prog .mat {
+  margin: 14px 26px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13.5px;
+}
+.mokymai-page .prog .mat b {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--lime-ink);
+  margin-bottom: 6px;
+}
+.mokymai-page .prog .mat a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.mokymai-page .prog .mat a:hover { color: var(--lime-ink); }
 .mokymai-page .prog .go { padding: 20px 26px 26px; }
 .mokymai-page .prog .go .btn { width: 100%; }
 

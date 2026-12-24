@@ -164,6 +164,12 @@ export interface ProductCatalogItem {
   tiles: ProductTile[];
   joints: ProductJoint[];
   schemaParagraphs: ProductParagraph[];
+  galleryTitle: string;
+  gallery: ProductGalleryItem[];
+}
+export interface ProductGalleryItem {
+  caption: string;
+  imageUrl: string;
 }
 export interface AdvantageItem {
   id: string;

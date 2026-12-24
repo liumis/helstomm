@@ -5,7 +5,31 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'sleptuves-trailing-slash',
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const raw = req.url || '';
+            const [pathOnly, query] = raw.split('?');
+            const url = pathOnly || '';
+            if (url === '/sleptuves') {
+              res.statusCode = 302;
+              res.setHeader('Location', '/sleptuves/');
+              res.end();
+              return;
+            }
+            if (url === '/sleptuves/' || /^\/sleptuves\/gidas\/[^/]+\/?$/.test(url)) {
+              const indexPath = url.endsWith('/') ? `${url}index.html` : `${url}/index.html`;
+              req.url = query ? `${indexPath}?${query}` : indexPath;
+            }
+            next();
+          });
+        },
+      },
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

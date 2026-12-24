@@ -29,6 +29,8 @@ export type ProductSeed = {
   tiles: { title: string; tileKey?: string; imageUrl: string }[];
   joints: { title: string; acronym: string; imageUrl: string }[];
   schemaParagraphs: { highlight?: string; text: string }[];
+  galleryTitle?: string;
+  gallery?: { caption: string; imageUrl: string }[];
 };
 
 const SHARED_JOINTS: ProductSeed['joints'] = [
@@ -353,6 +355,25 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
       },
     ],
     joints: SHARED_JOINTS,
+    galleryTitle: 'NUOTRAUKOS',
+    gallery: [
+      {
+        caption: 'Filigran perdangos montavimas aikštelėje',
+        imageUrl: '/gaminiai/perdangos/01-aikstele.jpg',
+      },
+      {
+        caption: 'Filigran perdangos plokštės gamykloje',
+        imageUrl: '/gaminiai/perdangos/02-gamykla.jpg',
+      },
+      {
+        caption: 'Sumontuota Filigran perdanga su lygiu paviršiumi',
+        imageUrl: '/gaminiai/perdangos/03-vidus.jpg',
+      },
+      {
+        caption: 'Filigran perdangos erdviniai armatūros karkasai',
+        imageUrl: '/gaminiai/perdangos/04-girderiai.jpg',
+      },
+    ],
   },
   {
     slug: 'balkonai',

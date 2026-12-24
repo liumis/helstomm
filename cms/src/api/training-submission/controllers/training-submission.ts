@@ -9,6 +9,7 @@ import {
 import { asBool, isValidEmail, normalizeEmail, rejectIfGuarded } from '../../../utils/form-guard';
 import { syncWebsiteEventOrQueue } from '../../../utils/notion-queue';
 import { listAcademyGroups, programCodeFromTopic } from '../../../utils/notion-crm';
+import { sendTrainingConfirmation } from '../../../utils/participant-mail';
 
 function asText(value: unknown) {
   return String(value || '').trim();
@@ -157,26 +158,28 @@ export default factories.createCoreController(
         strapi.log.error(`Training form email failed: ${error}`);
       }
 
-      if (process.env.SMTP_HOST) {
-        try {
-          await sendFormNotification(strapi, {
-            kind: 'training',
-            recipients: [email],
-            fromName: mail.fromName,
-            fromEmail: mail.fromEmail,
-            meta,
-            fields: [
-              { label: 'Registracija', value: topic || program || 'Filigran akademija' },
-              { label: 'Vardas', value: name },
-              {
-                label: 'Patvirtinimas',
-                value: 'Registracija gauta. Helstomm patvirtins datą ir atsiųs programą.',
-              },
-            ],
-          });
-        } catch {
-          /* participant copy is optional */
-        }
+      const trainingPageId =
+        (notion && 'trainingPageId' in notion && notion.trainingPageId) || '';
+      let isNew = Boolean(notion && 'trainingCreated' in notion && notion.trainingCreated);
+      if (!trainingPageId) {
+        const prior = await strapi.documents('api::training-submission.training-submission').findMany({
+          filters: { email, program },
+          limit: 5,
+        } as any);
+        isNew = (Array.isArray(prior) ? prior.length : 0) <= 1;
+      }
+      try {
+        await sendTrainingConfirmation(strapi, {
+          email,
+          name,
+          company,
+          program,
+          consent: newsConsent,
+          isNew,
+          trainingPageId,
+        });
+      } catch (error) {
+        strapi.log.error(`Training confirmation failed: ${error}`);
       }
 
       const kontaktoId = (notion && 'personId' in notion && notion.personId) || '';

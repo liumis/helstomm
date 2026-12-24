@@ -62,6 +62,7 @@ const PUBLIC_CONTENT_ACTIONS = [
   'api::training-submission.training-submission.submit',
   'api::training-submission.training-submission.groups',
   'api::calculator-submission.calculator-submission.submit',
+  'api::sleptuves-submission.sleptuves-submission.submit',
   'api::document-activity.document-activity.submit',
   'api::seo-page.seo-page.find',
   'api::seo-page.seo-page.findOne',
@@ -398,9 +399,19 @@ export async function seedProducts(strapi: Core.Strapi) {
     };
 
     if (existing?.documentId) {
+      const current = await strapi.documents('api::product.product').findOne({
+        documentId: existing.documentId,
+        populate: { gallery: true },
+      } as any);
+      const galleryEmpty = !Array.isArray((current as any)?.gallery) || (current as any).gallery.length === 0;
       await strapi.documents('api::product.product').update({
         documentId: existing.documentId,
-        data: productCopy as any,
+        data: {
+          ...productCopy,
+          ...(galleryEmpty && product.gallery?.length
+            ? { galleryTitle: product.galleryTitle || 'NUOTRAUKOS', gallery: product.gallery }
+            : {}),
+        } as any,
         status: 'published',
       });
       strapi.log.info(`Updated product copy: ${product.slug}`);
@@ -439,6 +450,8 @@ export async function seedProducts(strapi: Core.Strapi) {
         tiles: product.tiles,
         joints: product.joints,
         schemaParagraphs: product.schemaParagraphs,
+        galleryTitle: product.galleryTitle,
+        gallery: product.gallery,
       },
       status: 'published',
     });
