@@ -399,16 +399,11 @@ export async function seedProducts(strapi: Core.Strapi) {
     };
 
     if (existing?.documentId) {
-      const current = await strapi.documents('api::product.product').findOne({
-        documentId: existing.documentId,
-        populate: { gallery: true },
-      } as any);
-      const galleryEmpty = !Array.isArray((current as any)?.gallery) || (current as any).gallery.length === 0;
       await strapi.documents('api::product.product').update({
         documentId: existing.documentId,
         data: {
           ...productCopy,
-          ...(galleryEmpty && product.gallery?.length
+          ...(product.gallery?.length
             ? { galleryTitle: product.galleryTitle || 'NUOTRAUKOS', gallery: product.gallery }
             : {}),
         } as any,
@@ -485,7 +480,12 @@ export async function seedDesignCategories(strapi: Core.Strapi) {
       if (item.showOnHome) {
         await strapi.documents('api::projektavimas.projektavimas').update({
           documentId: existing.documentId,
-          data: designCardData(item),
+          data: {
+            ...designCardData(item),
+            ...(item.slug === 'moduliniai-statiniai'
+              ? { name: item.name, menuTitle: item.menuTitle, badge: item.badge }
+              : {}),
+          },
           status: 'published',
         });
         strapi.log.info(`Updated projektavimas card copy: ${item.slug}`);

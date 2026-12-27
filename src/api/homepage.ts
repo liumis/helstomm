@@ -14,7 +14,12 @@ export async function fetchHomepageSettings(): Promise<HomepageSettings> {
       processBadge: pick(data.processBadge, FALLBACK_HOMEPAGE.processBadge),
       processTitle: pick(data.processTitle, FALLBACK_HOMEPAGE.processTitle),
       processHighlight: pick(data.processHighlight, FALLBACK_HOMEPAGE.processHighlight),
-      processIntro: pick(data.processIntro, FALLBACK_HOMEPAGE.processIntro),
+      processIntro: (() => {
+        const intro = pick(data.processIntro, FALLBACK_HOMEPAGE.processIntro);
+        return intro.includes("modulinius statinius (MS)")
+          ? FALLBACK_HOMEPAGE.processIntro
+          : intro;
+      })(),
       carouselTitle: pick(data.carouselTitle, FALLBACK_HOMEPAGE.carouselTitle),
       carouselIntro: pick(data.carouselIntro, FALLBACK_HOMEPAGE.carouselIntro),
     };

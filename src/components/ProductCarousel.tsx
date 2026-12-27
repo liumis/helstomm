@@ -137,6 +137,13 @@ export const ProductCarousel: React.FC<Props> = ({
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [helpBanner, setHelpBanner] = useState(FALLBACK_ENGINEERING_HELP);
   const [headings, setHeadings] = useState(FALLBACK_HOMEPAGE);
+  const openHomeCard = (target: string) => {
+    if (target === "sleptuves" || target === "moduliniai-statiniai") {
+      window.location.assign("/sleptuves/");
+      return;
+    }
+    setActiveView(target as PageView);
+  };
   useEffect(() => {
     fetchSlides().then((items) => {
       if (items.length > 0) {
@@ -223,11 +230,7 @@ export const ProductCarousel: React.FC<Props> = ({
                 <div
                   key={card.slug}
                   className={`${idx === 2 && homeCards.length === 3 ? "col-span-2 md:col-span-1 " : ""}bg-white rounded-sm border border-slate-200 overflow-visible transition-all flex flex-col justify-between group cursor-pointer`}
-                  onClick={() =>
-                    setActiveView(
-                      (card.cardTargetSlug || card.slug) as PageView,
-                    )
-                  }
+                  onClick={() => openHomeCard(card.cardTargetSlug || card.slug)}
                 >
                   <div>
                     <div className="relative">
@@ -265,9 +268,7 @@ export const ProductCarousel: React.FC<Props> = ({
                       type="button"
                       onClick={(event) => {
                         event.stopPropagation();
-                        setActiveView(
-                          (card.cardTargetSlug || card.slug) as PageView,
-                        );
+                        openHomeCard(card.cardTargetSlug || card.slug);
                       }}
                       className="w-full py-2 sm:py-2.5 bg-slate-100 text-slate-800 font-medium rounded-sm text-[10px] sm:text-xs transition-colors cursor-pointer flex items-center justify-center space-x-1 sm:space-x-1.5 hover:bg-[#b8cd33] hover:text-slate-950"
                     >

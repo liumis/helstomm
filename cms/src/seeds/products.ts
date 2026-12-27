@@ -1,3 +1,5 @@
+import { PRODUCT_GALLERY_SEEDS } from './galleries';
+
 export type ProductSeed = {
   slug: string;
   name: string;
@@ -155,6 +157,8 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
       },
     ],
     joints: SHARED_JOINTS,
+    galleryTitle: 'NUOTRAUKOS',
+    gallery: PRODUCT_GALLERY_SEEDS['dviguba-siena'],
   },
   {
     slug: 'thermal-siena',
@@ -253,6 +257,8 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
       },
     ],
     joints: SHARED_JOINTS,
+    galleryTitle: 'NUOTRAUKOS',
+    gallery: PRODUCT_GALLERY_SEEDS['thermal-siena'],
   },
   {
     slug: 'perdangos',
@@ -356,24 +362,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     ],
     joints: SHARED_JOINTS,
     galleryTitle: 'NUOTRAUKOS',
-    gallery: [
-      {
-        caption: 'Filigran perdangos montavimas aikštelėje',
-        imageUrl: '/gaminiai/perdangos/01-aikstele.jpg',
-      },
-      {
-        caption: 'Filigran perdangos plokštės gamykloje',
-        imageUrl: '/gaminiai/perdangos/02-gamykla.jpg',
-      },
-      {
-        caption: 'Sumontuota Filigran perdanga su lygiu paviršiumi',
-        imageUrl: '/gaminiai/perdangos/03-vidus.jpg',
-      },
-      {
-        caption: 'Filigran perdangos erdviniai armatūros karkasai',
-        imageUrl: '/gaminiai/perdangos/04-girderiai.jpg',
-      },
-    ],
+    gallery: PRODUCT_GALLERY_SEEDS.perdangos,
   },
   {
     slug: 'balkonai',
@@ -443,6 +432,8 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
       },
     ],
     joints: SHARED_JOINTS,
+    galleryTitle: 'NUOTRAUKOS',
+    gallery: PRODUCT_GALLERY_SEEDS.balkonai,
   },
   {
     slug: 'inzineriniai',
@@ -477,5 +468,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     specs: [],
     advantages: [],
     joints: [],
+    galleryTitle: 'NUOTRAUKOS',
+    gallery: PRODUCT_GALLERY_SEEDS.inzineriniai,
   },
 ];

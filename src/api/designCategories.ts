@@ -79,8 +79,14 @@ function mapCategory(row: StrapiDesignCategory): DesignCategoryItem | null {
   return {
     id: row.slug,
     slug: row.slug,
-    name: row.name,
-    menuTitle: row.menuTitle || row.name,
+    name:
+      row.slug === "moduliniai-statiniai"
+        ? "Slėptuvės, KAS, priedangos"
+        : row.name,
+    menuTitle:
+      row.slug === "moduliniai-statiniai"
+        ? "Slėptuvės, KAS, priedangos"
+        : row.menuTitle || row.name,
     menuIconName: row.menuIconName || "Building2",
     badge: row.badge || "",
     pageTitle: row.pageTitle || row.name,
@@ -104,13 +110,26 @@ function mapCategory(row: StrapiDesignCategory): DesignCategoryItem | null {
     ),
     showInMenu: row.showInMenu !== false,
     showOnHome: Boolean(row.showOnHome),
-    cardBadge: row.cardBadge || "",
-    cardTitle: row.cardTitle || row.name,
-    cardDescription: row.cardDescription || "",
-    cardImageUrl: mediaUrl(row.cardImage) || row.cardImageUrl || "",
+    cardBadge:
+      row.slug === "moduliniai-statiniai" ? "Slėptuvės" : row.cardBadge || "",
+    cardTitle:
+      row.slug === "moduliniai-statiniai"
+        ? "Slėptuvės, KAS, priedangos"
+        : row.cardTitle || row.name,
+    cardDescription:
+      row.slug === "moduliniai-statiniai"
+        ? "Priedangos, KAS ir slėptuvės: konsultacijos, projektavimas, gamyba ir įrengimas."
+        : row.cardDescription || "",
+    cardImageUrl:
+      row.slug === "moduliniai-statiniai"
+        ? "/sleptuves/img/hero.jpg"
+        : mediaUrl(row.cardImage) || row.cardImageUrl || "",
     cardBadgeIcon: row.cardBadgeIcon || "Building",
     cardTheme: row.cardTheme === "eco" ? "eco" : "standard",
-    cardTargetSlug: row.cardTargetSlug || row.slug,
+    cardTargetSlug:
+      row.slug === "moduliniai-statiniai"
+        ? "sleptuves"
+        : row.cardTargetSlug || row.slug,
     cardCtaLabel: row.cardCtaLabel || "Sužinoti daugiau",
     cardIconKey: row.cardIconKey || "pastatai",
     sortOrder: Number(row.sortOrder) || 0,

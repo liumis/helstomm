@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Download } from "lucide-react";
 import { fetchProductBySlug } from "../../api/products";
 import type { ProductCatalogItem } from "../../types";
 import { isOpenableFile } from "../../lib/files";
+import { ProductPhotoGallery } from "../ProductPhotoGallery";
 interface Props {
   slug: string;
   onOpenAnalysisModal: () => void;
@@ -25,11 +26,9 @@ export const ProductPageView: React.FC<Props> = ({
   onOpenSkaiciuokles,
 }) => {
   const [product, setProduct] = useState<ProductCatalogItem | null>(null);
-  const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   useEffect(() => {
     let cancelled = false;
     setProduct(null);
-    setGalleryIndex(null);
     fetchProductBySlug(slug).then((item) => {
       if (!cancelled) setProduct(item);
     });
@@ -37,26 +36,6 @@ export const ProductPageView: React.FC<Props> = ({
       cancelled = true;
     };
   }, [slug]);
-  useEffect(() => {
-    if (galleryIndex === null) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setGalleryIndex(null);
-      if (event.key === "ArrowRight" && product?.gallery.length) {
-        setGalleryIndex((current) =>
-          current === null ? 0 : (current + 1) % product.gallery.length,
-        );
-      }
-      if (event.key === "ArrowLeft" && product?.gallery.length) {
-        setGalleryIndex((current) =>
-          current === null
-            ? 0
-            : (current - 1 + product.gallery.length) % product.gallery.length,
-        );
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [galleryIndex, product]);
   if (!product) {
     return (
       <div className="py-24 text-center text-slate-500 text-sm font-medium">
@@ -290,36 +269,6 @@ export const ProductPageView: React.FC<Props> = ({
           </div>
         </div>
       )}
-      {(product.gallery || []).length > 0 && (
-        <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-slate-900 uppercase tracking-tight text-center mb-10">
-            {product.galleryTitle || "NUOTRAUKOS"}
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-            {product.gallery.map((photo, idx) => (
-              <button
-                key={`${photo.imageUrl}-${idx}`}
-                type="button"
-                onClick={() => setGalleryIndex(idx)}
-                className="group relative aspect-[4/3] overflow-hidden rounded-sm border border-slate-200 bg-slate-100 text-left"
-              >
-                <img
-                  src={photo.imageUrl}
-                  alt={photo.caption || product.pageTitle}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover"
-                />
-                {photo.caption && (
-                  <span className="absolute inset-x-0 bottom-0 bg-slate-950/70 px-2 py-1.5 text-[11px] text-white">
-                    {photo.caption}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       {product.jointsCtaLabel && (
         <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <button
@@ -330,30 +279,11 @@ export const ProductPageView: React.FC<Props> = ({
           </button>
         </div>
       )}
-      {galleryIndex !== null && product.gallery[galleryIndex] && (
-        <div
-          className="fixed inset-0 z-[80] bg-slate-950/90 flex items-center justify-center p-4"
-          onClick={() => setGalleryIndex(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={product.gallery[galleryIndex].caption || "Nuotrauka"}
-        >
-          <button
-            type="button"
-            className="absolute top-4 right-4 text-white"
-            onClick={() => setGalleryIndex(null)}
-            aria-label="Uždaryti"
-          >
-            <X className="w-7 h-7" />
-          </button>
-          <img
-            src={product.gallery[galleryIndex].imageUrl}
-            alt={product.gallery[galleryIndex].caption || product.pageTitle}
-            className="max-h-[88vh] max-w-[92vw] object-contain"
-            onClick={(event) => event.stopPropagation()}
-          />
-        </div>
-      )}
+      <ProductPhotoGallery
+        title={product.galleryTitle}
+        photos={product.gallery || []}
+        pageTitle={product.pageTitle}
+      />
     </div>
   );
 };

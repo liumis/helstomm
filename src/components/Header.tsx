@@ -217,8 +217,13 @@ export const Header: React.FC<Props> = ({
                     return (
                       <a
                         key={item.slug}
-                        href={pathForView(item.slug as PageView)}
+                        href={
+                          item.slug === "moduliniai-statiniai"
+                            ? "/sleptuves/"
+                            : pathForView(item.slug as PageView)
+                        }
                         onClick={(e) => {
+                          if (item.slug === "moduliniai-statiniai") return;
                           e.preventDefault();
                           handleNavClick(item.slug as PageView);
                         }}
@@ -404,7 +409,13 @@ export const Header: React.FC<Props> = ({
             {designItems.map((item) => (
               <button
                 key={item.slug}
-                onClick={() => handleNavClick(item.slug as PageView)}
+                onClick={() => {
+                  if (item.slug === "moduliniai-statiniai") {
+                    window.location.assign("/sleptuves/");
+                    return;
+                  }
+                  handleNavClick(item.slug as PageView);
+                }}
                 className="w-full text-left text-sm py-1.5 text-slate-700 hover:text-slate-950 font-medium"
               >
                 • {item.menuTitle}

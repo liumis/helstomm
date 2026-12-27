@@ -3,7 +3,7 @@ export const HOMEPAGE_SETTING_SEED = {
   processTitle: 'VIENA SISTEMA –',
   processHighlight: 'VISIEMS STATINIAMS',
   processIntro:
-    'Ta pati surenkama-monolitinė Filigran technologija tinka gyvenamiesiems ir komerciniams pastatams, inžineriniams statiniams ir tvariai statybai. Atskirai gaminame modulinius statinius (MS) ir slėptuves.',
+    'Ta pati surenkama-monolitinė Filigran technologija tinka gyvenamiesiems ir komerciniams pastatams, inžineriniams statiniams ir tvariai statybai. Atskirai projektuojame ir gaminame slėptuves, KAS ir priedangas.',
   carouselTitle: 'GAMINIAI ŠIUOLAIKINEI STATYBAI',
   carouselIntro:
     'Sienos, perdangos, kolonos, rygeliai, sijos, cokolio plokštės ir balkonai – viena gamykla, viena sistema, vienas partneris.',
@@ -25,6 +25,7 @@ export const PROJEKTAI_SETTING_SEED = {
     { slug: 'viesieji', label: 'Viešieji pastatai' },
     { slug: 'individualūs', label: 'Individuali statyba' },
     { slug: 'inzineriniai', label: 'Inžineriniai statiniai' },
+    { slug: 'interjeras', label: 'Interjeras' },
   ],
 };
 

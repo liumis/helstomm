@@ -40,6 +40,11 @@ export default function App() {
     fetchSeoPages().then(setSeoPages);
   }, []);
   useEffect(() => {
+    if (activeView === "moduliniai-statiniai") {
+      window.location.replace("/sleptuves/");
+    }
+  }, [activeView]);
+  useEffect(() => {
     const onOpenAnalysis = () => setAnalysisModalOpen(true);
     const onOpenCalculator = (event: Event) => {
       const href = (event as CustomEvent<{ href?: string }>).detail?.href;

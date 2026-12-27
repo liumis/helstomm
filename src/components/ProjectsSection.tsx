@@ -1,39 +1,60 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { fetchProjects } from "../api/projects";
 import { fetchProjektaiSettings } from "../api/projektai";
 import { FALLBACK_PROJEKTAI } from "../data/pageChrome";
-import { ProjectItem } from "../types";
-import { Building, MapPin, Clock, ArrowUpRight } from "lucide-react";
+import {
+  GALLERY_ALBUMS,
+  GALLERY_FILTERS,
+  albumMatchesCategory,
+} from "../data/galleryAlbums";
+import { ArrowLeft, ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
+
 interface Props {
   onOpenAnalysisModal: () => void;
 }
+
 export const ProjectsSection: React.FC<Props> = ({ onOpenAnalysisModal }) => {
-  const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [page, setPage] = useState(FALLBACK_PROJEKTAI);
-  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>("visi");
+  const [openAlbumId, setOpenAlbumId] = useState<string | null>(null);
+  const [photoIndex, setPhotoIndex] = useState<number | null>(null);
+
   useEffect(() => {
     let cancelled = false;
-    Promise.all([fetchProjects(), fetchProjektaiSettings()])
-      .then(([data, settings]) => {
-        if (cancelled) return;
-        setProjects(data);
-        setPage(settings);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    fetchProjektaiSettings().then((settings) => {
+      if (!cancelled) setPage(settings);
+    });
     return () => {
       cancelled = true;
     };
   }, []);
-  const filteredProjects = useMemo(
-    () =>
-      selectedCategory === "visi"
-        ? projects
-        : projects.filter((p) => p.category === selectedCategory),
-    [projects, selectedCategory],
+
+  const albums = useMemo(
+    () => GALLERY_ALBUMS.filter((album) => albumMatchesCategory(album, selectedCategory)),
+    [selectedCategory],
   );
+  const openAlbum = GALLERY_ALBUMS.find((album) => album.id === openAlbumId) || null;
+
+  useEffect(() => {
+    if (photoIndex === null || !openAlbum) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPhotoIndex(null);
+      if (event.key === "ArrowRight") {
+        setPhotoIndex((current) =>
+          current === null ? 0 : (current + 1) % openAlbum.photos.length,
+        );
+      }
+      if (event.key === "ArrowLeft") {
+        setPhotoIndex((current) =>
+          current === null
+            ? 0
+            : (current - 1 + openAlbum.photos.length) % openAlbum.photos.length,
+        );
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [photoIndex, openAlbum]);
+
   return (
     <section id="projektai-realizacija" className="py-20 bg-slate-50">
       <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8">
@@ -55,92 +76,175 @@ export const ProjectsSection: React.FC<Props> = ({ onOpenAnalysisModal }) => {
             </p>
           )}
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
-          {page.filters.map((cat) => (
-            <button
-              key={cat.slug}
-              onClick={() => setSelectedCategory(cat.slug)}
-              className={`px-4 py-2 rounded-sm text-xs font-medium transition-colors cursor-pointer ${selectedCategory === cat.slug ? "bg-slate-900 text-[#b8cd33] " : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"}`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-        {loading && (
-          <div className="text-center text-sm font-medium text-slate-500 mb-8">
-            Kraunami projektai...
+
+        {!openAlbum && (
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-10">
+            {GALLERY_FILTERS.map((cat) => (
+              <button
+                key={cat.slug}
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`px-4 py-2 rounded-sm text-xs font-medium transition-colors cursor-pointer ${selectedCategory === cat.slug ? "bg-slate-900 text-[#b8cd33] " : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"}`}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
         )}
-        {!loading && filteredProjects.length === 0 && (
+
+        {!openAlbum && albums.length === 0 && (
           <div className="text-center py-16 bg-white rounded-sm border border-slate-200">
-            <h3 className="text-lg font-bold text-slate-900">
-              {page.emptyTitle}
-            </h3>
+            <h3 className="text-lg font-bold text-slate-900">{page.emptyTitle}</h3>
             <button
-              onClick={() =>
-                setSelectedCategory(page.filters[0]?.slug || "visi")
-              }
+              onClick={() => setSelectedCategory("visi")}
               className="mt-4 px-4 py-2 bg-[#b8cd33] text-slate-950 font-medium text-xs rounded-sm cursor-pointer"
             >
               {page.emptyCta}
             </button>
           </div>
         )}
-        {/* Project Cards Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
-          {filteredProjects.map((project) => (
-            <div
-              key={project.id}
-              className="bg-white rounded-sm border border-slate-200 overflow-hidden transition-all flex flex-col justify-between group cursor-pointer"
-              onClick={onOpenAnalysisModal}
-            >
-              <div>
-                <div className="h-36 sm:h-52 overflow-hidden relative">
+
+        {!openAlbum && (
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+            {albums.map((album) => (
+              <button
+                key={album.id}
+                type="button"
+                onClick={() => {
+                  setOpenAlbumId(album.id);
+                  setPhotoIndex(null);
+                }}
+                className="bg-white rounded-sm border border-slate-200 overflow-hidden transition-all flex flex-col text-left group cursor-pointer"
+              >
+                <div className="h-36 sm:h-52 overflow-hidden relative bg-slate-100">
                   <img
-                    src={project.image}
-                    alt={project.title}
+                    src={album.coverUrl}
+                    alt={album.title}
                     loading="lazy"
                     decoding="async"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-300"
+                    className="w-full h-full object-cover"
                   />
                   <div className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-slate-900/80 text-[#b8cd33] text-[9px] sm:text-[10px] font-medium px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-sm uppercase">
-                    {project.categoryLabel}
-                  </div>
-                  <div className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 bg-[#b8cd33] text-slate-950 text-[10px] sm:text-xs font-medium px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-sm flex items-center space-x-1">
-                    <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-                    <span>-{project.savedTimeWeeks} sav.</span>
+                    {album.categoryLabel}
                   </div>
                 </div>
-                <div className="p-3 sm:p-6 space-y-2 sm:space-y-3">
+                <div className="p-3 sm:p-6 space-y-2">
                   <h3 className="text-xs sm:text-lg font-bold text-slate-900 line-clamp-2 leading-snug">
-                    {project.title}
+                    {album.title}
                   </h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-2 text-[10px] sm:text-xs text-slate-500 pt-1.5 sm:pt-2 border-t border-slate-100">
-                    <div className="flex items-center space-x-1 sm:space-x-1.5 truncate">
-                      <MapPin className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{project.location}</span>
-                    </div>
-                    <div className="flex items-center space-x-1 sm:space-x-1.5 truncate">
-                      <Building className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-400 shrink-0" />
-                      <span className="truncate">{project.area}</span>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 text-[10px] sm:text-xs text-slate-500 pt-1.5 border-t border-slate-100">
+                    <span>{album.photos.length} nuotr.</span>
+                    {album.location && (
+                      <span className="flex items-center gap-1 truncate">
+                        <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
+                        <span className="truncate">{album.location}</span>
+                      </span>
+                    )}
                   </div>
                 </div>
-              </div>
-              <div className="p-3 pt-0 sm:p-6 sm:pt-0">
+              </button>
+            ))}
+          </div>
+        )}
+
+        {openAlbum && (
+          <div>
+            <button
+              type="button"
+              onClick={() => {
+                setOpenAlbumId(null);
+                setPhotoIndex(null);
+              }}
+              className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-700 hover:text-slate-950"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Visos galerijos
+            </button>
+            <h3 className="text-xl sm:text-3xl font-bold text-slate-900 mb-6">
+              {openAlbum.title}
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+              {openAlbum.photos.map((photo, idx) => (
                 <button
-                  onClick={onOpenAnalysisModal}
-                  className="w-full py-2 sm:py-2.5 bg-slate-100 hover:bg-[#b8cd33] hover:text-slate-950 text-slate-800 font-medium rounded-sm text-[10px] sm:text-xs transition-colors cursor-pointer flex items-center justify-center space-x-1 sm:space-x-1.5"
+                  key={photo.imageUrl}
+                  type="button"
+                  onClick={() => setPhotoIndex(idx)}
+                  className="aspect-[4/3] overflow-hidden rounded-sm border border-slate-200 bg-slate-100"
                 >
-                  <span className="truncate">{page.analysisCta}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                  <img
+                    src={photo.imageUrl}
+                    alt={photo.caption || openAlbum.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
                 </button>
-              </div>
+              ))}
             </div>
-          ))}
-        </div>
+            <div className="mt-10 text-center">
+              <button
+                type="button"
+                onClick={onOpenAnalysisModal}
+                className="px-8 py-3.5 bg-[#b8cd33] hover:bg-[#a6ba2a] text-slate-950 font-medium rounded-sm text-sm"
+              >
+                {page.analysisCta}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {openAlbum && photoIndex !== null && openAlbum.photos[photoIndex] && (
+        <div
+          className="fixed inset-0 z-[80] bg-slate-950/90 flex items-center justify-center p-4"
+          onClick={() => setPhotoIndex(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={openAlbum.photos[photoIndex].caption || openAlbum.title}
+        >
+          <button
+            type="button"
+            className="absolute top-4 right-4 text-white"
+            onClick={() => setPhotoIndex(null)}
+            aria-label="Uždaryti"
+          >
+            <X className="w-7 h-7" />
+          </button>
+          <button
+            type="button"
+            className="absolute left-3 text-white"
+            onClick={(event) => {
+              event.stopPropagation();
+              setPhotoIndex((current) =>
+                current === null
+                  ? 0
+                  : (current - 1 + openAlbum.photos.length) % openAlbum.photos.length,
+              );
+            }}
+            aria-label="Ankstesnė nuotrauka"
+          >
+            <ChevronLeft className="w-8 h-8" />
+          </button>
+          <img
+            src={openAlbum.photos[photoIndex].imageUrl}
+            alt={openAlbum.photos[photoIndex].caption || openAlbum.title}
+            className="max-h-[88vh] max-w-[92vw] object-contain"
+            onClick={(event) => event.stopPropagation()}
+          />
+          <button
+            type="button"
+            className="absolute right-3 text-white"
+            onClick={(event) => {
+              event.stopPropagation();
+              setPhotoIndex((current) =>
+                current === null ? 0 : (current + 1) % openAlbum.photos.length,
+              );
+            }}
+            aria-label="Kita nuotrauka"
+          >
+            <ChevronRight className="w-8 h-8" />
+          </button>
+        </div>
+      )}
     </section>
   );
 };

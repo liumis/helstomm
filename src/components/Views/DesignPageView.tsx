@@ -4,7 +4,9 @@ import { InteractiveDiagram } from "../InteractiveDiagram";
 import { fetchDesignCategoryBySlug } from "../../api/designCategories";
 import { fetchHeaderSettings } from "../../api/header";
 import { FALLBACK_HEADER } from "../../data/header";
+import { galleryForSlug } from "../../data/productCatalog";
 import type { DesignCategoryItem, HeaderSettings } from "../../types";
+import { ProductPhotoGallery } from "../ProductPhotoGallery";
 interface Props {
   slug: string;
   onOpenAnalysisModal: () => void;
@@ -38,6 +40,8 @@ export const DesignPageView: React.FC<Props> = ({
       </div>
     );
   }
+  const productGallery =
+    slug === "inzineriniai" ? galleryForSlug("inzineriniai") : null;
   return (
     <div className="py-12 bg-white space-y-20">
       <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -117,6 +121,13 @@ export const DesignPageView: React.FC<Props> = ({
             </div>
           )}
         </div>
+      )}
+      {productGallery && (
+        <ProductPhotoGallery
+          title={productGallery.galleryTitle}
+          photos={productGallery.gallery}
+          pageTitle={item.pageTitle}
+        />
       )}
     </div>
   );

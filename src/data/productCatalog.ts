@@ -1,44 +1,19 @@
+import { PRODUCT_GALLERY_SEEDS } from '../../cms/src/seeds/galleries';
 import { PRODUCT_SEEDS } from '../../cms/src/seeds/products';
 import type { ProductCatalogItem, ProductGalleryItem } from '../types';
 
-export const PRODUCT_GALLERIES: Record<string, { title: string; photos: ProductGalleryItem[] }> = {
-  perdangos: {
-    title: 'NUOTRAUKOS',
-    photos: [
-      {
-        caption: 'Filigran perdangos montavimas aikštelėje',
-        imageUrl: '/gaminiai/perdangos/01-aikstele.jpg',
-      },
-      {
-        caption: 'Filigran perdangos plokštės gamykloje',
-        imageUrl: '/gaminiai/perdangos/02-gamykla.jpg',
-      },
-      {
-        caption: 'Sumontuota Filigran perdanga su lygiu paviršiumi',
-        imageUrl: '/gaminiai/perdangos/03-vidus.jpg',
-      },
-      {
-        caption: 'Filigran perdangos erdviniai armatūros karkasai',
-        imageUrl: '/gaminiai/perdangos/04-girderiai.jpg',
-      },
-    ],
-  },
-};
-
 export function galleryForSlug(slug: string, current?: ProductGalleryItem[], title?: string) {
-  const fallback = PRODUCT_GALLERIES[slug];
-  const cms = (current || []).filter((item) => item.imageUrl);
-  if (cms.length > 0) {
-    const seen = new Set(cms.map((item) => item.imageUrl));
-    const extra = (fallback?.photos || []).filter((item) => !seen.has(item.imageUrl));
+  const local = PRODUCT_GALLERY_SEEDS[slug] || [];
+  if (local.length > 0) {
     return {
-      galleryTitle: title || fallback?.title || 'NUOTRAUKOS',
-      gallery: [...cms, ...extra],
+      galleryTitle: title || 'NUOTRAUKOS',
+      gallery: local,
     };
   }
+  const cms = (current || []).filter((item) => item.imageUrl);
   return {
-    galleryTitle: title || fallback?.title || '',
-    gallery: fallback?.photos || [],
+    galleryTitle: title || '',
+    gallery: cms,
   };
 }
 
