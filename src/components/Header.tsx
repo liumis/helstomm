@@ -96,6 +96,14 @@ export const Header: React.FC<Props> = ({
     );
     fetchHeaderSettings().then(setLabels);
   }, []);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileMenuOpen]);
   const productSlugs = products.map((product) => product.slug);
   const designSlugs = designItems.map((item) => item.slug);
   const phoneHref = labels.phone.replace(/\s/g, "");
@@ -115,7 +123,11 @@ export const Header: React.FC<Props> = ({
   };
   const productMenu = buildProductMenu(products);
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200/80">
+    <header
+      className={`sticky top-0 z-40 bg-white border-b border-slate-200/80 ${
+        mobileMenuOpen ? "flex max-h-[100dvh] flex-col" : ""
+      }`}
+    >
       <div className="bg-slate-900 text-white text-xs py-2 px-4 border-b border-slate-800">
         <div className="max-w-site mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-4">
@@ -392,7 +404,7 @@ export const Header: React.FC<Props> = ({
         </div>
       </div>
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-4 space-y-3 animate-in slide-in-from-top duration-200">
+        <div className="lg:hidden min-h-0 flex-1 overflow-y-auto overscroll-contain bg-white border-b border-slate-200 px-4 py-4 space-y-3 animate-in slide-in-from-top duration-200">
           <div className="font-medium text-slate-400 text-xs uppercase tracking-wider mb-2">
             {labels.mobileNavLabel}
           </div>

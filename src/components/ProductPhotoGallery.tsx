@@ -63,11 +63,6 @@ export const ProductPhotoGallery: React.FC<Props> = ({
                 decoding="async"
                 className="h-full w-full object-contain bg-white"
               />
-              {photo.caption && (
-                <span className="absolute inset-x-0 bottom-0 bg-slate-950/70 px-2 py-1.5 text-[11px] text-white">
-                  {photo.caption}
-                </span>
-              )}
             </button>
           ))}
         </div>
