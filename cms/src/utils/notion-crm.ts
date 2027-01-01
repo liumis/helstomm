@@ -136,13 +136,11 @@ function vilniusDateTime() {
     minute: '2-digit',
     second: '2-digit',
     hour12: false,
-    timeZoneName: 'longOffset',
   }).formatToParts(now);
   const get = (type: string) => parts.find((part) => part.type === type)?.value || '00';
-  const offsetRaw = parts.find((part) => part.type === 'timeZoneName')?.value || 'GMT+02:00';
-  const offset = offsetRaw.replace(/GMT|UTC/gi, '') || '+02:00';
-  const normalized = offset.includes(':') ? offset : `${offset}:00`;
-  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}:${get('second')}${normalized.startsWith('+') || normalized.startsWith('-') ? normalized : `+${normalized}`}`;
+  // Notion rejects a datetime that has both a UTC offset and an explicit time_zone.
+  // Local Vilnius wall time is sent without an offset; the date writer adds Europe/Vilnius.
+  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}:${get('second')}`;
 }
 
 function httpUrl(value?: string) {
@@ -348,7 +346,11 @@ function textProp(type: string, value: string) {
   if (type === 'checkbox') return { checkbox: content === 'true' };
   if (type === 'date') {
     const hasTime = content.includes('T');
-    return { date: { start: content, ...(hasTime ? { time_zone: 'Europe/Vilnius' } : {}) } };
+    const hasOffset = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(content);
+    if (hasTime && !hasOffset) {
+      return { date: { start: content, time_zone: 'Europe/Vilnius' } };
+    }
+    return { date: { start: content } };
   }
   if (type === 'number') {
     const num = Number(content);
@@ -659,6 +661,7 @@ async function createUsage(event: NotionCrmEvent, usageSchema: SourceSchema, per
   setText(usageProps, usageSchema, ['UTM kampanija'], event.utmCampaign);
   setText(usageProps, usageSchema, ['Nuoroda (referrer)'], httpUrl(event.referrer));
   setText(usageProps, usageSchema, ['Data'], vilniusDateTime());
+  setText(usageProps, usageSchema, ['Pastabos'], event.summary);
   setCheckbox(usageProps, usageSchema, ['Sutiko gauti naujienas'], Boolean(event.consent));
   setCheckbox(usageProps, usageSchema, ['Naujas kontaktas'], personIsNew);
   setRelation(usageProps, usageSchema, ['Kontaktas CRM'], personId);
