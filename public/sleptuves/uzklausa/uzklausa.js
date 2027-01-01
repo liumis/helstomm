@@ -138,7 +138,7 @@ f.addEventListener('submit', async e => {
     blob = await makePdf(o); name = `${BR.file}-uzsakymo-lapas-${nr}.pdf`;
     let sent = false, mailed = false;
     if (SEND_URL) { const d = new FormData(); d.append('data', JSON.stringify(o)); d.append('pdf', blob, name); if (tsId !== undefined) d.append('turnstile', turnstile.getResponse(tsId) || ''); const r = await fetch(SEND_URL, {method: 'POST', body: d}); if (tsId !== undefined) turnstile.reset(tsId); if (!r.ok) throw Error('send'); sent = true; mailed = (await r.json()).client; }
-    $('dnr').textContent = nr; $('dsent').textContent = sent ? mailed ? `Gavome Jūsų užklausą. Tą patį lapą išsiuntėme adresu ${o.email}. Susisieksime ir aptarsime kainą.` : 'Gavome Jūsų užklausą. Laiško Jums išsiųsti nepavyko, todėl lapą atsisiųskite čia. Susisieksime ir aptarsime kainą.' : 'Tai svetainės peržiūros versija: lapas parengtas, bet įmonei dar neišsiųstas. Siuntimą prijungs IT.';
+    $('dnr').textContent = nr; $('dsent').textContent = sent ? `Užklausa išsiųsta adresu ${BR.mail}. Susisieksime ir aptarsime kainą.` : 'Tai svetainės peržiūros versija: lapas parengtas, bet įmonei dar neišsiųstas. Siuntimą prijungs IT.';
     f.hidden = true; done.hidden = false; done.focus();
   } catch (x) { console.error(x); $('err').textContent = 'Lapo parengti ar išsiųsti nepavyko. Bandykite dar kartą arba skambinkite +370 686 15499.'; }
   b.disabled = false; b.textContent = 'Siųsti užklausą';
