@@ -649,6 +649,7 @@ export async function seedHeader(strapi: Core.Strapi) {
     data: {
       pillMokymai: HEADER_SETTING_SEED.pillMokymai,
       mobileMokymaiCta: HEADER_SETTING_SEED.mobileMokymaiCta,
+      menuProjektai: HEADER_SETTING_SEED.menuProjektai,
     } as any,
     status: 'published',
   });
@@ -719,7 +720,20 @@ export async function seedSeoPages(strapi: Core.Strapi) {
     const existing = await strapi.db.query('api::seo-page.seo-page').findOne({
       where: { slug: page.slug },
     });
-    if (existing) continue;
+    if (existing) {
+      const documentId = existing.documentId || existing.document_id;
+      if (page.slug === 'projektai' && documentId) {
+        await strapi.documents('api::seo-page.seo-page').update({
+          documentId,
+          data: {
+            title: page.title,
+            ogTitle: page.ogTitle,
+          },
+          status: 'published',
+        });
+      }
+      continue;
+    }
 
     await strapi.documents('api::seo-page.seo-page').create({
       data: page,

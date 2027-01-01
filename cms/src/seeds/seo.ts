@@ -93,7 +93,7 @@ const CORE_SEO_PAGES: SeoPageSeed[] = [
   seoPage(
     'projektai',
     '/projektai',
-    'Įgyvendinti projektai',
+    'Galerija',
     PROJEKTAI_SETTING_SEED.intro,
     '/construction_steel_site.jpg',
     5

@@ -8,7 +8,7 @@ export const HEADER_SETTING_SEED = {
   menuProjektavimas: 'Projektavimas',
   menuProduktai: 'Produktai',
   menuGamyba: 'Gamyba',
-  menuProjektai: 'Įgyvendinti projektai',
+  menuProjektai: 'Galerija',
   menuDokumentai: 'Dokumentai',
   menuTinklarastis: 'Tinklaraštis',
   designDropdownLabel: 'Pastatų ir Statiniai Kategorijos',

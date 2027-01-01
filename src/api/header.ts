@@ -34,7 +34,10 @@ export async function fetchHeaderSettings(): Promise<HeaderSettings> {
       menuProjektavimas: data.menuProjektavimas || FALLBACK_HEADER.menuProjektavimas,
       menuProduktai: data.menuProduktai || FALLBACK_HEADER.menuProduktai,
       menuGamyba: data.menuGamyba || FALLBACK_HEADER.menuGamyba,
-      menuProjektai: data.menuProjektai || FALLBACK_HEADER.menuProjektai,
+      menuProjektai:
+        !data.menuProjektai || data.menuProjektai === 'Įgyvendinti projektai'
+          ? FALLBACK_HEADER.menuProjektai
+          : data.menuProjektai,
       menuDokumentai: data.menuDokumentai || FALLBACK_HEADER.menuDokumentai,
       menuTinklarastis: data.menuTinklarastis || FALLBACK_HEADER.menuTinklarastis,
       designDropdownLabel: data.designDropdownLabel || FALLBACK_HEADER.designDropdownLabel,

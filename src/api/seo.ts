@@ -17,16 +17,25 @@ function mediaUrl(file?: StrapiMedia | StrapiMedia[] | null) {
   return `${STRAPI_URL}${url}`;
 }
 
+function galleryTitle(slug: string, title: string) {
+  if (slug === 'projektai' && title.startsWith('Įgyvendinti projektai')) {
+    return title.replace('Įgyvendinti projektai', 'Galerija');
+  }
+  return title;
+}
+
 function mapPage(row: StrapiSeoPage): SeoPage | null {
   if (!row.slug || !row.path || !row.title) return null;
+  const title = galleryTitle(row.slug, row.title);
+  const ogTitle = galleryTitle(row.slug, row.ogTitle || row.title);
 
   return {
     id: row.slug,
     slug: row.slug,
     path: row.path.startsWith('/') ? row.path : `/${row.path}`,
-    title: row.title,
+    title,
     description: row.description || '',
-    ogTitle: row.ogTitle || row.title,
+    ogTitle,
     ogDescription: row.ogDescription || row.description || '',
     ogImageUrl: mediaUrl(row.ogImage) || row.ogImageUrl || '',
     indexable: row.indexable !== false,
