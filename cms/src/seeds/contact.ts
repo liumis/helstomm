@@ -47,7 +47,7 @@ export const CONTACT_PERSON_SEEDS = [
 export const FORM_MAIL_SETTING_SEED = {
   fromName: 'Helstomm Group',
   fromEmail: 'noreply@helstomm.lt',
-  contactNotifyEmails: 'info@helstomm.lt',
+  contactNotifyEmails: 'projektai@helstomm.lt',
   analysisNotifyEmails: 'info@helstomm.lt',
   trainingNotifyEmails: 'info@helstomm.lt',
   calculatorNotifyEmails: 'info@helstomm.lt',
