@@ -41,6 +41,16 @@
   status = 200
 
 [[redirects]]
+  from = "/sleptuves/uzklausa"
+  to = "/sleptuves/uzklausa/"
+  status = 301
+
+[[redirects]]
+  from = "/sleptuves/uzklausa/"
+  to = "/sleptuves/uzklausa/index.html"
+  status = 200
+
+[[redirects]]
   from = "/sleptuves/*"
   to = "/sleptuves/:splat"
   status = 200

@@ -6,5 +6,7 @@ https://www.helstomm.lt/*  https://helstomm.lt/:splat  301
 /sleptuves/  /sleptuves/index.html  200
 /sleptuves/gidas/:slug  /sleptuves/gidas/:slug/  301
 /sleptuves/gidas/:slug/  /sleptuves/gidas/:slug/index.html  200
+/sleptuves/uzklausa  /sleptuves/uzklausa/  301
+/sleptuves/uzklausa/  /sleptuves/uzklausa/index.html  200
 /sleptuves/*  /sleptuves/:splat  200
 /*      /index.html   200

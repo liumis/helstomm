@@ -21,7 +21,13 @@ export default defineConfig(() => {
               res.end();
               return;
             }
-            if (url === '/sleptuves/' || /^\/sleptuves\/gidas\/[^/]+\/?$/.test(url)) {
+            if (url === '/sleptuves/uzklausa') {
+              res.statusCode = 302;
+              res.setHeader('Location', '/sleptuves/uzklausa/');
+              res.end();
+              return;
+            }
+            if (url === '/sleptuves/' || url === '/sleptuves/uzklausa/' || /^\/sleptuves\/gidas\/[^/]+\/?$/.test(url)) {
               const indexPath = url.endsWith('/') ? `${url}index.html` : `${url}/index.html`;
               req.url = query ? `${indexPath}?${query}` : indexPath;
             }
